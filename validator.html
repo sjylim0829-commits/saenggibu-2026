@@ -2058,15 +2058,15 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
         <div class="form-group">
-          <label>1학기 임원 재임기간 (전학년 · 학기 단위)</label>
+          <label>1학기 학급임원 재임기간 (학기 단위)</label>
           <input type="text" id="cfgTerm1" value="2026.03.03.-2026.08.09.">
         </div>
         <div class="form-group">
-          <label>2학기 임원 재임기간 (1·2학년)</label>
+          <label>2학기 학급임원 재임기간 (1·2학년)</label>
           <input type="text" id="cfgTerm2G12" value="2026.08.10.-2027.02.28.">
         </div>
         <div class="form-group">
-          <label>2학기 임원 재임기간 (3학년)</label>
+          <label>2학기 학급임원 재임기간 (3학년)</label>
           <input type="text" id="cfgTerm2G3" value="2026.08.10.-2026.12.30.">
         </div>
         <div class="form-group">
@@ -2078,6 +2078,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             <option value="10">연속 10일 이상 질병결석 시 입력 (타교 호환용)</option>
           </select>
         </div>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-muted); background:var(--surface-soft, #f8fafc); border:1px solid var(--border-light); border-radius:6px; padding:8px 10px; margin:-4px 0 12px 0; line-height:1.5;">
+        ※ <strong>전교회장·전교부회장</strong>은 1년 단위(3월 1일 시작)로 <strong>1·2학년(2026.03.01.-2027.02.28.)</strong>, <strong>3학년(2026.03.01.-2026.12.30.)</strong> 기준이 자동 구분 적용됩니다.
       </div>
       <div class="form-group">
         <label>미인정결석 및 지각·조퇴·결과 사유 입력 허용 여부</label>
@@ -2163,8 +2166,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       term1: "2026.03.03.-2026.08.09.",
       term2G12: "2026.08.10.-2027.02.28.",
       term2G3: "2026.08.10.-2026.12.30.",
-      yearG12: "2026.03.03.-2027.02.28.",
-      yearG3: "2026.03.03.-2026.12.30.",
+      yearG12: "2026.03.01.-2027.02.28.", // 전교회장·전교부회장 1년 단위 (1·2학년)
+      yearG3: "2026.03.01.-2026.12.30.",  // 전교회장·전교부회장 1년 단위 (3학년)
       sickDaysThreshold: 0, // 0 = 질병결석 특기사항 일절 입력하지 않음 (일수 무관 미기재 — 본교 기준)
       allowUnexcusedNote: false
     };
@@ -3409,7 +3412,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       { id: "R10", group: "SECTION_RULE", sev: "ERR", title: "[과세특/행특] 자율동아리 및 정규교육과정 외 학교스포츠클럽 기재 금지", ref: "2026 기재요령 p.66, p.107", desc: "자율동아리는 동아리활동란에만(동아리명+30자 소개) 기재 가능하며 과세특·행특 기재 불가. 정규교육과정 외 학교스포츠클럽 역시 체육 과세특 외 타 과목/행특 기재 불가." },
       { id: "R11", group: "SECTION_RULE", sev: "ERR", title: "[체육 과세특] PAPS(학생건강체력평가) 2~5등급 기재 금지 (1등급만 허용)", ref: "2026 기재요령 p.107", desc: "체육 과세특에 PAPS 등급을 기재할 때는 '1등급'만 입력 가능하며, 2등급~5등급은 입력 불가." },
       { id: "R12", group: "SECTION_RULE", sev: "WARN", title: "[과세특] 영재교육원·발명교육센터 구체적 기관명 표기 주의", ref: "2026 기재요령 p.19, p.109", desc: "영재교육 및 발명교육 수료 내용 기재 시 대학명·교육지원청명을 뺀 '영재교육원', '영재학급', '발명교육센터'로만 통칭 기재해야 함." },
-      { id: "R13", group: "ATTEND_READ", sev: "WARN", title: "[창체-자율] 임원 재임기간 표기 형식 및 본교 학기 단위 기준일/연도 오타 점검", ref: "2026 학년초 학교장 결정사항 및 학업성적관리위 심의(2026.3.11.)", desc: "학기 단위 기록 기준 — 1학기(2026.03.03.-2026.08.09.), 2학기 1·2학년(2026.08.10.-2027.02.28.), 2학기 3학년(2026.08.10.-2026.12.30.) 기준일 및 '2026.02.28.' 연도 오타, '반장' 비표준 용어 점검." },
+      { id: "R13", group: "ATTEND_READ", sev: "WARN", title: "[창체-자율] 임원 재임기간 표기 형식 및 본교 기준일(학급 학기단위 / 전교 1년단위) 점검", ref: "2026 학년초 학교장 결정사항 및 학업성적관리위 심의(2026.3.11.)", desc: "학급임원(학기 단위): 1학기(2026.03.03.-2026.08.09.), 2학기 1·2학년(2026.08.10.-2027.02.28.), 2학기 3학년(2026.08.10.-2026.12.30.) / 전교회장·전교부회장(1년 단위): 1·2학년(2026.03.01.-2027.02.28.), 3학년(2026.03.01.-2026.12.30.) 기준일 및 '2026.02.28.' 연도 오타 점검." },
       { id: "R14", group: "SECTION_RULE", sev: "ERR", title: "[창체-동아리] 자율동아리 30자 소개 제한 및 정성평가 기재 금지", ref: "2026 기재요령 p.66", desc: "자율동아리는 학기초 학교장 승인 후 '동아리명과 간단한 소개(30자 이내)'만 입력하며, 개별 활동 결과나 소감은 입력하지 않음." },
       { id: "R15", group: "SECTION_RULE", sev: "ERR", title: "[봉사활동] 활동내용란 정성적 평가 금지, 단순 기부 제외, 평일 8시간 초과 금지", ref: "2026 기재요령 p.71~75", desc: "봉사활동 내용란에는 객관적 사실만 기재하며 정성적 평가(보람을 느낌 등) 기재 금지. 단순 물품/성금 기부 입력 불가. 평일 수업시수+봉사시간 8시간 초과 불가(헌혈 제외)." },
       { id: "R16", group: "ATTEND_READ", sev: "ERR", title: "[독서활동] '도서명(저자)' 형식 엄수, 감상문 금지, 정기간행물(ISSN) 및 중복도서 검출", ref: "2026 기재요령 p.119~120", desc: "독서성향·감상문을 적지 않고 '도서명(저자)'만 기재. 정기간행물(ISSN) 기재 불가, 동일 학생 내 중복 도서 입력 점검 (단, 2026 개정으로 도서명 내 대학/기관/특수기호는 허용)." },
@@ -4877,20 +4880,39 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               `재임 시작일(${d1})보다 종료일(${d2})이 앞섭니다! 2027년을 2026년으로 잘못 입력한 학년말 최다 빈출 오타입니다.`,
               `3학년 2학기는 '(${APP_CONFIG.term2G3})', 1·2학년 2학기는 '(${APP_CONFIG.term2G12})'로 수정하세요.`, "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
           } else {
-            const validPeriods = [APP_CONFIG.term1, APP_CONFIG.term2G12, APP_CONFIG.term2G3];
-            if (!validPeriods.includes(normPeriod)) {
-              addIssue("WARN", "ATTEND_READ", "R13", `임원 재임기간이 본교 학기 단위 기준일과 다름: '${fullPeriod}'`, fullPeriod,
-                `본교 기준 재임기간(학기 단위 기록): 1학기(${APP_CONFIG.term1}), 2학기 1·2학년(${APP_CONFIG.term2G12}), 2학기 3학년(${APP_CONFIG.term2G3}). (전출입·중도 사임인 경우 실제 기간 예외 인정)`,
-                "전출입 등 예외 사유가 아니라면 학기 단위 기준 재임기간 및 마침표(.) 형식을 일치시키세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+            const beforeCtx = text.slice(Math.max(0, match.index - 28), match.index);
+            const lastMatchPos = (rx, str) => {
+              let pos = -1, mm;
+              while ((mm = rx.exec(str)) !== null) pos = mm.index;
+              return pos;
+            };
+            const classPos = lastMatchPos(/학급\s*(?:부)?회장/g, beforeCtx);
+            const schoolwidePos = lastMatchPos(/(?:전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장|학생(?:자치)?회?\s*(?:부)?회장)/g, beforeCtx);
+            const isSchoolwideOfficer = schoolwidePos >= 0 && schoolwidePos > classPos;
+            if (isSchoolwideOfficer) {
+              const validSchoolwide = [APP_CONFIG.yearG12, APP_CONFIG.yearG3];
+              if (!validSchoolwide.includes(normPeriod)) {
+                addIssue("WARN", "ATTEND_READ", "R13", `전교회장·부회장 재임기간(1년 단위 · 3.1.~) 기준일과 다름: '${fullPeriod}'`, fullPeriod,
+                  `전교회장·전교부회장은 1년 단위로 3월 1일부터 기재합니다: 1·2학년(${APP_CONFIG.yearG12}), 3학년(${APP_CONFIG.yearG3}). (중도 사임 등 예외 시 실제 기간 인정)`,
+                  "전교회장·전교부회장 재임기간 시작일(2026.03.01.)과 종료일, 마침표(.) 형식을 확인하세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+              }
+            } else {
+              const validClass = [APP_CONFIG.term1, APP_CONFIG.term2G12, APP_CONFIG.term2G3];
+              if (!validClass.includes(normPeriod)) {
+                addIssue("WARN", "ATTEND_READ", "R13", `학급임원 재임기간(학기 단위) 기준일과 다름: '${fullPeriod}'`, fullPeriod,
+                  `학급임원은 학기 단위로 기재합니다: 1학기(${APP_CONFIG.term1}), 2학기 1·2학년(${APP_CONFIG.term2G12}), 2학기 3학년(${APP_CONFIG.term2G3}). ※ 1년 단위(3월 1일~)는 전교회장·전교부회장만 해당 (전출입·중도 사임은 예외 인정)`,
+                  "전교회장·전교부회장(3월 1일~ 1년 단위) 또는 전출입 예외가 아니라면 학기 단위 기준 재임기간을 일치시키세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+              }
             }
           }
         }
-        const officerActRx = /(학급\s*회장|학급\s*부회장|전교\s*회장|전교\s*부회장|학생회장)(?!\s*선거)/;
+        const officerActRx = /(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장|학생(?:자치)?회?\s*(?:부)?회장)(?!\s*선거)/;
         if (officerActRx.test(text) && !hasDateRange) {
           const m = text.match(officerActRx)[0];
+          const samplePeriod = /전교|학생/.test(m) ? APP_CONFIG.yearG12 : APP_CONFIG.term1;
           addIssue("ERR", "ATTEND_READ", "R13", `임원 활동('${m}') 재임기간(YYYY.MM.DD.-YYYY.MM.DD.) 누락`, m,
             "학생회 및 학급 임원 활동 기재 시에는 반드시 괄호 안에 재임기간을 병기해야 합니다.",
-            `예: '${m}(${APP_CONFIG.term1})' 형식으로 재임기간을 추가하세요.`, "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+            `예: '${m}(${samplePeriod})' 형식으로 재임기간을 추가하세요.`, "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
         }
       }
 
@@ -7483,11 +7505,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       APP_CONFIG.term1 = document.getElementById("cfgTerm1").value.trim();
       APP_CONFIG.term2G12 = document.getElementById("cfgTerm2G12").value.trim();
       APP_CONFIG.term2G3 = document.getElementById("cfgTerm2G3").value.trim();
-      const start1 = (APP_CONFIG.term1.split("-")[0] || "2026.03.03.").trim();
       const endG12 = (APP_CONFIG.term2G12.split("-")[1] || "2027.02.28.").trim();
       const endG3  = (APP_CONFIG.term2G3.split("-")[1] || "2026.12.30.").trim();
-      APP_CONFIG.yearG12 = `${start1}-${endG12}`;
-      APP_CONFIG.yearG3  = `${start1}-${endG3}`;
+      APP_CONFIG.yearG12 = `2026.03.01.-${endG12}`;
+      APP_CONFIG.yearG3  = `2026.03.01.-${endG3}`;
       APP_CONFIG.sickDaysThreshold = parseInt(document.getElementById("cfgSickDays").value || "0", 10);
       APP_CONFIG.allowUnexcusedNote = document.getElementById("cfgAllowUnexcusedNote").value === "true";
       document.getElementById("hdrSchoolName").textContent = APP_CONFIG.schoolName;
