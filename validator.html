@@ -1676,7 +1676,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           <h1 class="brand-title">학교생활기록부 오류 검증</h1>
           <span class="brand-badge">2026 기재요령 · 100% 오프라인</span>
         </div>
-        <div class="brand-subtitle">나이스 항목별 XLS data 자동 인식 · 12대 기재금지 · 국립국어원 맞춤법·띄어쓰기 · 출결·독서·임원기간·복붙 교차점검</div>
+        <div class="brand-subtitle">나이스 항목별 XLS data 자동 인식 · 기재금지 항목 · 국립국어원 맞춤법·띄어쓰기 · 출결·독서·임원기간·복붙 교차점검</div>
       </div>
     </div>
     <div class="header-actions">
@@ -1885,7 +1885,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               <span class="filter-label">유형</span>
               <button class="chip active" data-cat="ALL" onclick="setCategoryFilter('ALL', this)">전체</button>
               <button class="chip" data-cat="ISSUE_ONLY" onclick="setCategoryFilter('ISSUE_ONLY', this)" title="심각오류·주의확인·문체권고가 1건 이상 검출된 행만 봅니다">오류·주의만</button>
-              <button class="chip" data-cat="PROHIBITED" onclick="setCategoryFilter('PROHIBITED', this)" title="대회·상장·어학시험·논문·외부기관·부모직업 등 12대 기재금지 사항">12대 기재금지</button>
+              <button class="chip" data-cat="PROHIBITED" onclick="setCategoryFilter('PROHIBITED', this)" title="대회·상장·어학시험·논문·외부기관·부모직업 등 기재금지 항목">기재금지 항목</button>
               <button class="chip" data-cat="SECTION_RULE" onclick="setCategoryFilter('SECTION_RULE', this)" title="PAPS 등급·자율동아리·방과후학교·봉사활동 소감 등 영역별 제한">영역별 규정</button>
               <button class="chip" data-cat="ATTEND_READ" onclick="setCategoryFilter('ATTEND_READ', this)" title="본교 출결 특기사항 기준·독서활동 도서명(저자) 형식·학급임원 재임기간">출결·독서·임원</button>
               <button class="chip" data-cat="CROSS_CHECK" onclick="setCategoryFilter('CROSS_CHECK', this)" title="타 학생 이름 오기재 및 학생 간 동일 문장 복붙 중복 검출">이름·복붙</button>
@@ -2172,25 +2172,37 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       allowUnexcusedNote: false
     };
 
-    // 영역 코드 정의 및 바이트 제한 (한글 3바이트 기준)
+    // 영역 코드 정의 및 중학교 나이스 바이트 제한 (한글 3바이트 기준)
     const CATEGORY_META = {
       SUBJECT:          { label: "과목별 세부능력 및 특기사항", short: "과세특", maxChars: 500, maxBytes: 1500, checkEnding: true },
       SUBJECT_PE:       { label: "체육 과목 세부능력 및 특기사항", short: "체육과세특", maxChars: 500, maxBytes: 1500, checkEnding: true },
       FREE_SEM:         { label: "자유학기 활동상황 특기사항", short: "자유학기", maxChars: 500, maxBytes: 1500, checkEnding: true },
       CHANG_AUTONOMOUS: { label: "창의적체험활동 - 자율·자치(자율)활동", short: "창체(자율·자치)", maxChars: 500, maxBytes: 1500, checkEnding: true },
       CHANG_CLUB:       { label: "창의적체험활동 - 동아리활동", short: "창체(동아리)", maxChars: 500, maxBytes: 1500, checkEnding: true },
-      CHANG_CAREER:     { label: "창의적체험활동 - 진로활동", short: "창체(진로)", maxChars: 700, maxBytes: 2100, checkEnding: true },
+      CHANG_CAREER:     { label: "창의적체험활동 - 진로활동", short: "창체(진로)", maxChars: 500, maxBytes: 1500, checkEnding: true },
       CAREER_HOPE:      { label: "진로활동 - 희망분야", short: "진로희망분야", maxChars: 50, maxBytes: 150, checkEnding: false },
-      VOLUNTEER:        { label: "봉사활동 실적 (활동내용)", short: "봉사활동", maxChars: 200, maxBytes: 600, checkEnding: false },
-      READING:          { label: "독서활동상황 (도서명(저자))", short: "독서활동", maxChars: 1000, maxBytes: 3000, checkEnding: false },
-      BEHAVIOR:         { label: "행동특성 및 종합의견", short: "행특", maxChars: 500, maxBytes: 1500, checkEnding: true },
-      ATTENDANCE:       { label: "출결상황 특기사항", short: "출결특기사항", maxChars: 200, maxBytes: 600, checkEnding: false },
+      VOLUNTEER:        { label: "봉사활동 실적 (활동내용)", short: "봉사활동", maxChars: 50, maxBytes: 150, checkEnding: false },
+      READING:          { label: "독서활동상황 (공통 500자 / 교과 250자)", short: "독서활동", maxChars: 500, maxBytes: 1500, checkEnding: false },
+      BEHAVIOR:         { label: "행동특성 및 종합의견", short: "행특", maxChars: 300, maxBytes: 900, checkEnding: true },
+      ATTENDANCE:       { label: "출결상황 특기사항", short: "출결특기사항", maxChars: 500, maxBytes: 1500, checkEnding: false },
       AWARD_TARGET:     { label: "수상경력 / 자유학기 기타", short: "수상/기타", maxChars: 200, maxBytes: 600, checkEnding: false },
       PERSONAL_INFO:    { label: "인적사항 (주소/기초사항)", short: "인적사항", maxChars: 200, maxBytes: 600, checkEnding: false },
       ACADEMIC_REC:     { label: "학적사항 / 학년이력", short: "학적/이력", maxChars: 200, maxBytes: 600, checkEnding: false },
       VIOLENCE_CHECK:   { label: "학교폭력 조치상황", short: "학폭조치", maxChars: 500, maxBytes: 1500, checkEnding: false },
       IGNORE:           { label: "검사 제외 (메타/숫자열)", short: "제외", maxChars: 0, maxBytes: 0, checkEnding: false }
     };
+
+    function getEffectiveLimit(role, subjectOrArea) {
+      const base = CATEGORY_META[role] || { label: "특기사항", short: "특기사항", maxChars: 500, maxBytes: 1500, checkEnding: false };
+      if (role === "READING") {
+        const subj = String(subjectOrArea || "").trim();
+        if (subj && !/^(?:공통|담임|학급|-)$/.test(subj)) {
+          return { ...base, label: `독서활동상황 (교과: ${subj})`, maxChars: 250, maxBytes: 750 };
+        }
+        return { ...base, label: "독서활동상황 (공통)", maxChars: 500, maxBytes: 1500 };
+      }
+      return base;
+    }
 
     // 현재 로드된 워크북 상태
     let WORKBOOK_STATE = {
@@ -2217,7 +2229,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       "VR", "AR", "MR", "XR", "DNA", "RNA", "PCR", "ATP", "PH", "CO2", "H2O", "O2", "N2",
       "LED", "LCD", "USB", "CPU", "GPU", "RAM", "ROM", "HTML", "CSS", "JS", "API", "APP",
       "UN", "UNESCO", "WHO", "OECD", "WTO", "IMF", "NGO", "NPO", "FTA", "GDP", "GNP", "ESG",
-      "MBTI", "AED", "CPR", "二维码", "3D", "2D", "4D", "ICT", "STEAM", "PBL", "debate"
+      "MBTI", "AED", "CPR", "QR", "3D", "2D", "4D", "ICT", "STEAM", "PBL", "debate"
     ]);
 
     // 나이스 바이트 계산 (한글/한자/특수문자 3바이트, 영문/숫자/공백/기본기호 1바이트)
@@ -3197,10 +3209,78 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       };
     }
 
+    function parseHtmlTableXlsString(htmlText, fallbackSheetName) {
+      if (typeof DOMParser === "undefined") return [];
+      const doc = new DOMParser().parseFromString(htmlText, "text/html");
+      const tables = Array.from(doc.querySelectorAll("table"));
+      if (tables.length === 0) return [];
+      const outSheets = [];
+      tables.forEach((tbl, tIdx) => {
+        const grid = [];
+        const trs = Array.from(tbl.querySelectorAll("tr"));
+        trs.forEach((tr, rIdx) => {
+          if (!grid[rIdx]) grid[rIdx] = [];
+          let cIdx = 0;
+          const cells = Array.from(tr.children).filter(el => el.tagName === "TD" || el.tagName === "TH");
+          for (const cell of cells) {
+            while (grid[rIdx][cIdx] !== undefined) cIdx++;
+            const val = String(cell.textContent || "").replace(/\u00A0/g, " ");
+            const rowspan = Math.max(1, parseInt(cell.getAttribute("rowspan") || "1", 10) || 1);
+            const colspan = Math.max(1, parseInt(cell.getAttribute("colspan") || "1", 10) || 1);
+            for (let dr = 0; dr < rowspan; dr++) {
+              for (let dc = 0; dc < colspan; dc++) {
+                const rr = rIdx + dr;
+                const cc = cIdx + dc;
+                if (!grid[rr]) grid[rr] = [];
+                grid[rr][cc] = (dr === 0 && dc === 0) ? val : "";
+              }
+            }
+            cIdx += colspan;
+          }
+        });
+        const nonEmptyRows = grid
+          .map(r => (r || []).map(c => String(c ?? "")))
+          .filter(r => r.some(c => c.trim() !== ""));
+        if (nonEmptyRows.length > 0) {
+          const baseName = String(fallbackSheetName || "Sheet").replace(/\.[^.]+$/, "");
+          outSheets.push({
+            name: tables.length > 1 ? `${baseName}_${tIdx + 1}` : baseName,
+            rawRows: nonEmptyRows
+          });
+        }
+      });
+      return outSheets;
+    }
+
+    function tryDecodeHtmlXlsBuffer(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let start = 0;
+      if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) start = 3;
+      while (start < Math.min(bytes.length, 64) && (bytes[start] <= 0x20)) start++;
+      if (start >= bytes.length || bytes[start] !== 0x3C) return null; // '<' 로 시작하지 않으면 바이너리 XLS/XLSX
+      const headAscii = new TextDecoder("latin1").decode(bytes.subarray(start, Math.min(bytes.length, start + 512))).toLowerCase();
+      if (!/(?:<html|<!doctype|<table|<meta|<xml[^>]*excel|<head|<tbody|<tr)/i.test(headAscii)) return null;
+      if (headAscii.includes("<?xml") && (headAscii.includes("workbook") || headAscii.includes("worksheet"))) return null;
+      try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch (_) {
+        try {
+          return new TextDecoder("euc-kr").decode(bytes);
+        } catch (__) {
+          return new TextDecoder("utf-8").decode(bytes);
+        }
+      }
+    }
+
     async function parseExcelArrayBuffer(buffer, fileName) {
       let rawSheets = [];
+      // 0순위: 나이스 구형/웹 그리드 HTML-테이블 위장 .xls (UTF-8 및 EUC-KR/CP949 한글 인코딩 무손실 복원)
+      const htmlXlsText = tryDecodeHtmlXlsBuffer(buffer);
+      if (htmlXlsText) {
+        rawSheets = parseHtmlTableXlsString(htmlXlsText, fileName);
+      }
       // 1순위: 로컬 SheetJS (xlsx.full.min.js) 사용 (페이지 분할 문장 공백 보존을 위해 trim 전에 정규화 엔진 전달)
-      if (typeof XLSX !== "undefined") {
+      if (rawSheets.length === 0 && typeof XLSX !== "undefined") {
         const wb = XLSX.read(buffer, { type: "array", cellDates: true, raw: false });
         for (const sheetName of wb.SheetNames) {
           const ws = wb.Sheets[sheetName];
@@ -3209,7 +3289,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             rawSheets.push({ name: sheetName, rawRows: rows.map(r => r.map(c => String(c ?? ""))) });
           }
         }
-      } else {
+      } else if (rawSheets.length === 0) {
         // 2순위 폴백: 내장 DecompressionStream 파서
         rawSheets = await parseXlsxFallbackNative(buffer);
       }
@@ -3217,10 +3297,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const finalSheets = [];
       for (const s of rawSheets) {
         const norm = normalizeNeisSheet(s.rawRows, s.name);
-        if (norm.isNeis && norm.school) {
-          APP_CONFIG.schoolName = norm.school;
+        if (norm.isNeis && norm.school && norm.school.trim().length >= 3) {
+          APP_CONFIG.schoolName = norm.school.trim();
           const hdrEl = document.getElementById("hdrSchoolName");
-          if (hdrEl) hdrEl.textContent = norm.school;
+          if (hdrEl) hdrEl.textContent = APP_CONFIG.schoolName;
         }
         finalSheets.push({
           name: norm.name,
@@ -3864,7 +3944,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       {
         cat: "조사 오용(로서/로써)",
         rx: /(?<![가-힣])(?!담임|주임|선임|후임|모임|책임|이름)([가-힣]*(?:함|됨|줌|봄|옴|감|섬|남|냄|둠|룸|꿈|눔|움|킴|침|핌|림|름|짐|심|힘|끎|듦|풂|묾)|[가-힣]+(?:음|임))으로서(?=\s|[.,;!?]|$)/g,
-        fix: (_, stem) => `${stem}으로써`,
+        fix: (m, stem, offset, fullStr) => {
+          if (/(?:담임|주임|선임|후임|전임|신임|상임|모임|책임|이름|중심|핵심|구심|동심|양심|초심|진심|교감|도감|영감|장남|차남|섬|우림|산림|수림|밀림|걸음|거름|마음|모범|사람|어른|꿈|봄|힘)$/.test(stem)) {
+            return m;
+          }
+          if (stem === "기름") {
+            const prevCtx = String(fullStr || "").slice(Math.max(0, offset - 10), offset);
+            if (!/[을를]\s+$/.test(prevCtx)) return m;
+          }
+          return `${stem}으로써`;
+        },
         reason: "어떤 행동을 수단이나 방법으로 삼음을 나타낼 때는 '~(으)ㅁ으로써'('함으로써', '통함으로써' 등)가 올바른 표기입니다."
       },
 
@@ -4299,7 +4388,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         let m;
         while ((m = rule.rx.exec(text)) !== null) {
           const matchedStr = m[0];
-          const fixStr = rule.fix(...m);
+          const fixStr = rule.fix(...m, m.index, text);
           emitSpell(m.index, matchedStr, fixStr, rule.cat, rule.reason);
         }
       }
@@ -4435,6 +4524,24 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         issues.push({ sev, group, ruleId, title, matchedText, reason, suggestion, ref });
       };
 
+      const checkJamoAndByteLimit = () => {
+        if (/[가-힣]*[ㄱ-ㅎㅏ-ㅣ]+[가-힣]*/.test(text)) {
+          const jamoM = text.match(/[가-힣]*[ㄱ-ㅎㅏ-ㅣ]+[가-힣]*/)[0];
+          addIssue("ERR", "STYLE_CHAR", "R21", `한글 자음·모음 단독 오타 검출: '${jamoM}'`, jamoM,
+            "완성되지 않은 한글 자음/모음 오타가 포함되어 있습니다.",
+            `'${jamoM}' 오타를 올바른 단어로 수정하세요.`, "2026 기재요령 p.23");
+        }
+        const effMeta = getEffectiveLimit(role, subjectOrArea);
+        if (effMeta && effMeta.maxBytes > 0) {
+          const bytes = calcNeisBytes(text);
+          if (bytes > effMeta.maxBytes) {
+            addIssue("ERR", "STYLE_CHAR", "R21", `입력 가능 최대 바이트 초과 (${bytes.toLocaleString()} / ${effMeta.maxBytes.toLocaleString()} Bytes)`, "",
+              `${effMeta.label}의 최대 입력 한도(${effMeta.maxChars}자 / ${effMeta.maxBytes}바이트)를 ${bytes - effMeta.maxBytes}바이트 초과했습니다.`,
+              "핵심 역량과 구체적 사례 위주로 문장을 압축하여 제한 바이트 이내로 조정하세요.", "2026 나이스 입력 기준");
+          }
+        }
+      };
+
       // 0. 공란(Empty) 점검
       if (!text) {
         if (role === "CAREER_HOPE") {
@@ -4560,10 +4667,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const awardName = String(subjectOrArea || "");
         if (rowType.includes("수상") || awardName.includes("상")) {
           const expectedOrg = `${APP_CONFIG.schoolName}장`;
-          if (orgOrHours && orgOrHours !== expectedOrg && !orgOrHours.endsWith("중학교장")) {
-            addIssue("ERR", "SECTION_RULE", "R18", "수상경력 수여기관 오류 (학교장 외 기관 입력 불가)", orgOrHours,
+          if (orgOrHours && orgOrHours !== expectedOrg) {
+            addIssue("ERR", "SECTION_RULE", "R18", "수상경력 수여기관 오류 (본교 학교장 외 기관 입력 불가)", orgOrHours,
               `수상경력은 교내상만 입력 가능하며 수여기관은 '${expectedOrg}'이어야 합니다 (현재 입력값: '${orgOrHours}').`,
-              `수여기관을 '${expectedOrg}'으로 수정하거나 교외상인 경우 수상경력에서 삭제하세요.`, "학교생활기록부 체크리스트 p.1");
+              `수여기관을 '${expectedOrg}'으로 수정하거나 교외상·타교 명칭인 경우 확인 후 정정하세요.`, "학교생활기록부 체크리스트 p.1");
           }
           if (awardName.includes("교과우수상") && text !== "수강자") {
             addIssue("ERR", "SECTION_RULE", "R18", "교과우수상 참가대상 표기 오류 ('수강자'로만 표기)", text,
@@ -4626,6 +4733,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             "학생 개인정보 및 인권 보호를 위해 낙인효과 우려가 있는 구체적 질병명을 출결 특기사항에 직접 기재해서는 안 됩니다.",
             "구체적 병명을 삭제하고 '질병', '건강상의 사유' 등 포괄적 표현으로 수정하세요.", "2026 기재요령 p.48");
         }
+        checkJamoAndByteLimit();
         return issues;
       }
 
@@ -4682,6 +4790,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             "2026 기재요령 개정으로 도서명 내 대학명·기관명·특수기호는 허용되나, 한글·영어 이외의 외국어(한자, 일본어 등)는 입력 불가합니다.",
             "한글 번역 표기 도서명으로 수정하세요.", "2026 하반기 연수자료 p.2");
         }
+        checkJamoAndByteLimit();
         return issues;
       }
 
@@ -4780,17 +4889,20 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           `'${w}' 문구를 즉시 삭제하세요.`, "2026 기재요령 p.18~19");
       }
 
-      // [R07] 구체적 대학명·기관명·기업명·강사명 검출 (교육청 화이트리스트 및 일반명사 '현대 사회/소설', 진로희망 직업명 '~연구원' 예외 반영)
+      // [R07] 구체적 대학명·기관명·기업명·강사명 검출 (교육청 화이트리스트, 일반명사 시설명, 진로희망 직업명 '~연구원' 예외 반영)
+      const genericFacilityNounRx = /^(?:(?:지역|시립|구립|군립|공립|마을|공공)\s*)?(?:(?:노인|사회|종합사회|장애인|아동|청소년|가족|노인종합|장애인종합)?복지관|(?:역사|자연사|민속|과학|화폐|해양|전쟁|농업|철도|기후|생태|향토|어린이)?박물관|(?:현대|근현대|어린이)?미술관|(?:자연|해양|천문|기초|우주|생태|어린이)?과학관|청소년수련관|보건소|(?:시민|구민|군민)?문화회관)$/;
       const orgRx = /[가-힣A-Za-z0-9]+(대학교|대학원|과학기술원|연구소|연구원|재단|협회|학회|박물관|미술관|과학관|문화회관|청소년수련관|복지관|보건소)|삼성전자|삼성그룹|삼성물산|삼성생명|삼성(?=\s*(?:멘토링|아카데미|캠프|재단|장학|견학|방문|특강))|현대자동차|현대그룹|현대중공업|현대모비스|LG전자|LG화학|LG그룹|SK하이닉스|SK텔레콤|카카오|네이버|구글|애플|마이크로소프트|\(주\)[가-힣A-Za-z0-9]+|주식회사\s*[가-힣A-Za-z0-9]+/g;
       while ((match = orgRx.exec(text)) !== null) {
         const w = match[0].trim();
-        // 화이트리스트 체크
+        // 화이트리스트 체크 (교육청 직속기관 + 본교명 + 기재요령 권장 일반명사 시설명 + 진로희망분야 직업명)
         const isJobTitleInHope = (role === "CAREER_HOPE" && w.endsWith("연구원"));
-        const isWhitelisted = isJobTitleInHope || ALLOWED_ORG_WHITELIST.some(allow => w.includes(allow) || text.includes(`서울특별시교육청 ${w}`) || text.includes(`교육청 ${w}`));
+        const isOwnSchool = Boolean(APP_CONFIG.schoolName && w === APP_CONFIG.schoolName);
+        const isGenericFacility = genericFacilityNounRx.test(w);
+        const isWhitelisted = isJobTitleInHope || isOwnSchool || isGenericFacility || ALLOWED_ORG_WHITELIST.some(allow => w.includes(allow) || text.includes(`서울특별시교육청 ${w}`) || text.includes(`교육청 ${w}`));
         if (!isWhitelisted) {
           addIssue("ERR", "PROHIBITED", "R07", `구체적 대학명·기관명·기업명 기재 금지: '${w}'`, w,
             "교육부 및 시도교육청(직속기관 포함) 이외의 구체적인 대학교명, 기업명, 기관명, 재단/협회명은 생기부 서술란에 입력할 수 없습니다.",
-            `구체적 명칭('${w}')을 삭제하고 교육과정 내 활동 내용이나 일반 명사(예: '진로체험 기관', '온라인 매체' 등)로 대체하세요.`, "2026 기재요령 p.19");
+            `구체적 명칭('${w}')을 삭제하고 교육과정 내 활동 내용이나 일반 명사(예: '박물관', '미술관', '노인복지관', '진로체험 기관' 등)로 대체하세요.`, "2026 기재요령 p.19");
         }
       }
 
@@ -4916,12 +5028,33 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
       }
 
-      // [R14] 창체-동아리활동 자율동아리 30자 초과 및 정성평가 점검
+      // [R14] 창체-동아리활동 자율동아리 30자 초과 및 정성평가 점검 (정규동아리와 병합된 셀에서도 자율동아리 세그먼트만 정밀 분리 검사)
       if (role === "CHANG_CLUB" && text.includes("자율동아리")) {
-        if (text.length > 45) {
-          addIssue("ERR", "SECTION_RULE", "R14", `자율동아리 기재 분량(30자 이내 간단 소개) 초과 (${text.length}자)`, "자율동아리",
-            "자율동아리는 동아리명과 간단한 소개(30자 이내)만 입력 가능하며, 구체적인 개별 활동 실적이나 정성적 평가는 기재할 수 없습니다.",
-            "예: '자율동아리(코딩탐구반: 파이썬 기초 문법 및 알고리즘을 탐구하는 동아리)'와 같이 30자 이내 소개로 축소하세요.", "2026 기재요령 p.66");
+        const clubSegs = extractClubSegments(text, subjectOrArea);
+        const autoSegs = clubSegs.filter(seg => seg.clubName.includes("자율동아리") || seg.segText.includes("자율동아리"));
+        const targetAutoTexts = autoSegs.length > 0 ? autoSegs.map(s => s.segText) : [text];
+        const autoQualRx = /호응을\s*얻|성장함|기여함|돋보임|발휘함|보람을|깨달음|향상됨|우수함|탁월함|뛰어남|함양함/;
+        for (const segRaw of targetAutoTexts) {
+          if (!segRaw.includes("자율동아리")) continue;
+          let introBody = segRaw.trim();
+          const wrappedColonM = introBody.match(/^자율동아리\s*\(\s*[^():：\r\n]{1,30}\s*[:：\-]\s*(.+)\)\s*\.?$/s);
+          if (wrappedColonM) {
+            introBody = wrappedColonM[1].trim();
+          } else {
+            introBody = introBody
+              .replace(/^(?:\(\s*자율동아리\s*\)\s*(?:\(\s*[^()\r\n]{1,35}\s*\))?(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?|\(\s*자율동아리\s*[:：\-]?\s*[^()\r\n]{1,35}\)|\[\s*자율동아리[^\]]*\]|자율동아리\s*\(\s*[^()\r\n]{1,35}\s*\)|자율동아리\s*[:：\-]?)\s*/, "")
+              .trim();
+          }
+          if (introBody.length > 30) {
+            addIssue("ERR", "SECTION_RULE", "R14", `자율동아리 기재 분량(30자 이내 간단 소개) 초과 (${introBody.length}자)`, segRaw.length <= 60 ? segRaw : "자율동아리",
+              `자율동아리는 동아리명과 간단한 소개(30자 이내)만 입력 가능하며, 현재 동아리 소개 본문이 ${introBody.length}자입니다.`,
+              "예: '(자율동아리)(코딩탐구반) 파이썬 기초 문법 및 알고리즘을 탐구하는 동아리'와 같이 소개 문구를 30자 이내로 축소하세요.", "2026 기재요령 p.66");
+          } else if (autoQualRx.test(introBody)) {
+            const qm = introBody.match(autoQualRx)[0];
+            addIssue("ERR", "SECTION_RULE", "R14", `자율동아리 개별 활동 실적·정성평가('${qm}') 기재 금지`, qm,
+              "자율동아리는 학기초 학교장 승인 후 '동아리명과 간단한 소개(30자 이내)'만 입력 가능하며, 구체적인 활동 결과나 정성적 평가는 기재할 수 없습니다.",
+              "개별 실적·평가 표현을 삭제하고 '~을 탐구하는 동아리' 형태의 객관적 동아리 소개(30자 이내)만 기재하세요.", "2026 기재요령 p.66");
+          }
         }
       }
 
@@ -5051,23 +5184,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       // [R23] 100% 오프라인 생기부 특화 맞춤법·표준어·조사 호응·의존명사 띄어쓰기 점검 (주의확인 WARN)
       runKoreanSpellAndSpacingCheck(text, role, studentName, allStudentNames, addIssue);
 
-      // [R21-3b] 미완성 한글 자음·모음 단독 오타 검출 (심각오류 ERR 유지)
-      if (/[가-힣]*[ㄱ-ㅎㅏ-ㅣ]+[가-힣]*/.test(text)) {
-        const jamoM = text.match(/[가-힣]*[ㄱ-ㅎㅏ-ㅣ]+[가-힣]*/)[0];
-        addIssue("ERR", "STYLE_CHAR", "R21", `한글 자음·모음 단독 오타 검출: '${jamoM}'`, jamoM,
-          "완성되지 않은 한글 자음/모음 오타가 포함되어 있습니다.",
-          `'${jamoM}' 오타를 올바른 단어로 수정하세요.`, "2026 기재요령 p.23");
-      }
-
-      // [R21-4] 글자수 및 나이스 바이트(Byte) 초과 점검
-      if (meta && meta.maxBytes > 0) {
-        const bytes = calcNeisBytes(text);
-        if (bytes > meta.maxBytes) {
-          addIssue("ERR", "STYLE_CHAR", "R21", `입력 가능 최대 바이트 초과 (${bytes.toLocaleString()} / ${meta.maxBytes.toLocaleString()} Bytes)`, "",
-            `${meta.label}의 최대 입력 한도(${meta.maxChars}자 / ${meta.maxBytes}바이트)를 ${bytes - meta.maxBytes}바이트 초과했습니다.`,
-            "핵심 역량과 구체적 사례 위주로 문장을 압축하여 제한 바이트 이내로 조정하세요.", "2026 나이스 입력 기준");
-        }
-      }
+      // [R21-3b & R21-4] 미완성 자음·모음 단독 오타 및 나이스 바이트(Byte) 초과 점검
+      checkJamoAndByteLimit();
 
       return issues;
     }
@@ -5446,31 +5564,44 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
 
         // 4단계: 시트 단위 교차검증 (A: 동일 학급 내 학급회장 중복 기재, B: 수상명 띄어쓰기 불일치, C: 학급 공통 봉사활동 누락자 검출)
-        // [교차검증 A] 창체-자율활동 내 동일 임원직(1학기 학급 회장 등) 중복 기재 점검
+        // [교차검증 A] 창체-자율활동 내 동일 임원직 중복 기재 점검 (회장 2명+ 심각오류, 부회장 3명+ 주의확인, 전교회장·부회장 1년단위 무학기 표기 포함)
         const officerRoleMap = new Map();
         for (const rec of records) {
           if (rec.role === "CHANG_AUTONOMOUS" && rec.text) {
-            const roleRx = /(1학기|2학기)\s*(학급\s*회장|학급\s*부회장|전교\s*회장|전교\s*부회장)(?!\s*선거)/g;
+            const roleRx = /(?:(1학기|2학기)\s*)?(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장)(?!\s*선거)/g;
             let m;
             while ((m = roleRx.exec(rec.text)) !== null) {
-              const normRole = `${m[1]} ${m[2].replace(/\s+/g, " ")}`;
-              if (!officerRoleMap.has(normRole)) officerRoleMap.set(normRole, []);
-              officerRoleMap.get(normRole).push({ rec, matched: m[0] });
+              const semPart = m[1] || "";
+              const rawTitle = m[2].replace(/\s+/g, " ").trim();
+              const isSchoolwide = rawTitle.startsWith("전교");
+              if (!isSchoolwide && !semPart) continue; // 학기 미표기 학급임원은 개별 R13 규칙에서 점검
+              const normTitle = isSchoolwide
+                ? (rawTitle.includes("부회장") ? "전교부회장" : "전교회장")
+                : `${semPart} ${rawTitle}`;
+              if (!officerRoleMap.has(normTitle)) officerRoleMap.set(normTitle, []);
+              if (!officerRoleMap.get(normTitle).some(x => x.rec === rec)) {
+                officerRoleMap.get(normTitle).push({ rec, matched: m[0] });
+              }
             }
           }
         }
         for (const [normRole, items] of officerRoleMap.entries()) {
-          if (items.length >= 2) {
+          const isVice = normRole.includes("부회장");
+          const minDupCount = isVice ? 3 : 2; // 학급·전교 부회장은 2인 선출 학급이 흔하므로 3명 이상일 때만 주의 확인
+          if (items.length >= minDupCount) {
             const holderLabels = items.map(x => `${x.rec.num ? x.rec.num + "번 " : ""}${x.rec.studentName}`);
+            const dupSev = isVice ? "WARN" : "ERR";
             for (const item of items) {
               item.rec.issues.push({
-                sev: "ERR",
+                sev: dupSev,
                 group: "CROSS_CHECK",
                 ruleId: "R13",
                 title: `동일 학급 내 '${normRole}' ${items.length}명 중복 기재 (${holderLabels.join(", ")})`,
                 matchedText: item.matched,
-                reason: `한 학급에 단일 직책인 '${normRole}'이 ${items.length}명(${holderLabels.join(", ")})에게 중복 입력되어 있습니다! 1학기/2학기 구분 오타이거나 정·부회장 직책 오기재일 가능성이 높습니다.`,
-                suggestion: `학급 임원 선출 대장을 확인하여 1학기/2학기 구분 및 회장·부회장 명칭과 재임기간을 정확히 수정하세요.`,
+                reason: isVice
+                  ? `한 학급에 '${normRole}'이 ${items.length}명(${holderLabels.join(", ")})에게 입력되어 있습니다. 부회장 정원(통상 1~2명) 초과 또는 학기 구분 오타 여부를 확인하세요.`
+                  : `한 학급에 단일 직책인 '${normRole}'이 ${items.length}명(${holderLabels.join(", ")})에게 중복 입력되어 있습니다! 1학기/2학기 구분 오타이거나 정·부회장 직책 오기재일 가능성이 높습니다.`,
+                suggestion: `임원 선출 대장을 확인하여 1학기/2학기 구분 및 회장·부회장 명칭과 재임기간을 정확히 수정하세요.`,
                 ref: "현장점검 임원 대조 필수 항목"
               });
               updateRecordSeverity(item.rec);
@@ -5685,11 +5816,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const volZeroStudents = [];
       const volMissingCommonStudents = [];
       const addrConcatStudents = [];
+      const violenceStudents = [];
       let readingNoData = false;
 
       for (const rec of allRecs) {
         if (rec.role === "READING" && rec.text.includes("조회된 데이터가 없습니다")) {
           readingNoData = true;
+        }
+        if (rec.role === "VIOLENCE_CHECK" && rec.studentName && rec.studentName !== "(학급 전체)" && rec.text && !rec.text.includes("조회된 데이터가 없습니다")) {
+          const vLabel = `${rec.num ? rec.num + "번 " : ""}${rec.studentName}`.trim();
+          if (vLabel && !violenceStudents.includes(vLabel)) violenceStudents.push(vLabel);
         }
         const nInt = parseInt(rec.num || "0", 10);
         const st = stuMap.get(nInt);
@@ -5823,6 +5959,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         oneSubjStudents,
         subjStats,
         readingNoData,
+        violenceStudents,
+        hasPersonalSheet: WORKBOOK_STATE.sheets.some(s => s.records.some(r => r.role === "PERSONAL_INFO")),
+        hasViolenceSheet: WORKBOOK_STATE.sheets.some(s => s.records.some(r => r.role === "VIOLENCE_CHECK")),
         hasAttendSheet: WORKBOOK_STATE.sheets.some(s => s.records.some(r => r.role === "ATTENDANCE")),
         hasChangcheSheet: WORKBOOK_STATE.sheets.some(s => s.records.some(r => ["CHANG_AUTONOMOUS", "CHANG_CLUB", "CHANG_CAREER"].includes(r.role))),
         hasFreeSemSheet: WORKBOOK_STATE.sheets.some(s => s.records.some(r => r.role === "FREE_SEM")),
@@ -5962,9 +6101,17 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                   <span><span class="ov-card-num">01~06</span>인적 · 학적 · 수상 · 학폭</span>
                   ${findSheetIdx("인적사항") >= 0 ? `<button class="btn btn-ghost btn-xs" onclick="selectSheetTab(${findSheetIdx("인적사항")})">시트 →</button>` : ""}
                 </div>
-                ${summary.addrConcatStudents.length > 0 ? `<div class="ov-line-item is-warn"><span class="dot dot-warn"></span><div><strong>주소 연속 표기 확인</strong> ${escHtml(summary.addrConcatStudents.join(", "))}</div></div>` : `<div class="ov-line-item is-ok"><span class="dot dot-ok"></span><div>인적사항 주소 표기 이상 없음</div></div>`}
+                ${summary.hasPersonalSheet
+                  ? (summary.addrConcatStudents.length > 0
+                      ? `<div class="ov-line-item is-warn"><span class="dot dot-warn"></span><div><strong>주소 연속 표기 확인</strong> ${escHtml(summary.addrConcatStudents.join(", "))}</div></div>`
+                      : `<div class="ov-line-item is-ok"><span class="dot dot-ok"></span><div>인적사항 주소 표기 이상 없음</div></div>`)
+                  : `<div class="ov-stat-line">인적사항 시트가 업로드되지 않았습니다.</div>`}
                 <div class="ov-stat-line"><span>교내 수상: <strong>${summary.students.filter(s => s.awardCount > 0).map(s => `${s.num}번 ${s.name}`).join(", ") || "없음"}</strong></span></div>
-                <div class="ov-stat-line" style="font-size:12px; color:var(--text-muted);"><span>학교폭력 조치사항: 해당 사항 없음</span></div>
+                ${!summary.hasViolenceSheet
+                  ? `<div class="ov-stat-line" style="font-size:12px; color:var(--text-muted);"><span>학교폭력 조치사항: 시트 미업로드</span></div>`
+                  : (summary.violenceStudents.length > 0
+                      ? `<div class="ov-line-item is-warn"><span class="dot dot-warn"></span><div><strong>학교폭력 조치사항 기재 (${summary.violenceStudents.length}명)</strong> ${escHtml(summary.violenceStudents.join(", "))} · 출결 특기사항 연동 확인</div></div>`
+                      : `<div class="ov-stat-line" style="font-size:12px; color:var(--text-muted);"><span>학교폭력 조치사항: 해당 사항 없음</span></div>`)}
               </div>
             </div>
 
@@ -5997,26 +6144,26 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                         <td style="font-weight:600; color:var(--text); text-align:left; padding-left:12px; white-space:nowrap;">
                           ${escHtml(st.num)}번 ${escHtml(st.name)}${st.awardCount > 0 ? ` <span style="font-size:10.5px; color:var(--text-muted); font-weight:500;">(수상)</span>` : ""}
                         </td>
-                        <td class="${st.personalWarn ? 'mx-cell-warn' : 'mx-cell-ok'}">${st.personalWarn ? "주소연속" : "정상"}</td>
-                        <td class="${st.attendSev === 'ERR' ? 'mx-cell-err' : (st.attendSev === 'WARN' ? 'mx-cell-warn' : 'mx-cell-muted')}">${escHtml(st.attendStatus)}</td>
-                        <td class="${st.volCount === 0 ? 'mx-cell-err' : (st.volMissingCommon ? 'mx-cell-warn' : 'mx-cell-ok')}">
-                          ${st.volCount === 0 ? "0건(누락)" : `${st.volHours}h (${st.volCount}건)${st.volMissingCommon ? " · 공통누락" : ""}`}
+                        <td class="${!summary.hasPersonalSheet ? 'mx-cell-muted' : (st.personalWarn ? 'mx-cell-warn' : 'mx-cell-ok')}">${!summary.hasPersonalSheet ? "-" : (st.personalWarn ? "주소연속" : "정상")}</td>
+                        <td class="${!summary.hasAttendSheet ? 'mx-cell-muted' : (st.attendSev === 'ERR' ? 'mx-cell-err' : (st.attendSev === 'WARN' ? 'mx-cell-warn' : 'mx-cell-muted'))}">${!summary.hasAttendSheet ? "-" : escHtml(st.attendStatus)}</td>
+                        <td class="${!summary.hasVolSheet ? 'mx-cell-muted' : (st.volCount === 0 ? 'mx-cell-err' : (st.volMissingCommon ? 'mx-cell-warn' : 'mx-cell-ok'))}">
+                          ${!summary.hasVolSheet ? "-" : (st.volCount === 0 ? "0건(누락)" : `${st.volHours}h (${st.volCount}건)${st.volMissingCommon ? " · 공통누락" : ""}`)}
                         </td>
-                        <td class="${!st.autonFilled ? 'mx-cell-warn' : ((hasOfficerErr || hasAutonOtherErr) ? 'mx-cell-err' : 'mx-cell-ok')}">
-                          ${!st.autonFilled ? "미입력" : (hasOfficerErr ? "임원오류" : (hasAutonOtherErr ? "오류검출" : "입력"))}
+                        <td class="${!summary.hasChangcheSheet ? 'mx-cell-muted' : (!st.autonFilled ? 'mx-cell-warn' : ((hasOfficerErr || hasAutonOtherErr) ? 'mx-cell-err' : 'mx-cell-ok'))}">
+                          ${!summary.hasChangcheSheet ? "-" : (!st.autonFilled ? "미입력" : (hasOfficerErr ? "임원오류" : (hasAutonOtherErr ? "오류검출" : "입력")))}
                         </td>
-                        <td class="${st.clubFilled ? 'mx-cell-ok' : 'mx-cell-warn'}">${st.clubFilled ? "입력" : "공란"}</td>
-                        <td class="${!st.hopeText || /탐색\s*중|희망\s*없음/.test(st.hopeText) ? 'mx-cell-warn' : 'mx-cell-ok'}">
-                          ${escHtml(st.hopeText || "미입력")}
+                        <td class="${!summary.hasChangcheSheet ? 'mx-cell-muted' : (st.clubFilled ? 'mx-cell-ok' : 'mx-cell-warn')}">${!summary.hasChangcheSheet ? "-" : (st.clubFilled ? "입력" : "공란")}</td>
+                        <td class="${!summary.hasChangcheSheet ? 'mx-cell-muted' : (!st.hopeText || /탐색\s*중|희망\s*없음/.test(st.hopeText) ? 'mx-cell-warn' : 'mx-cell-ok')}">
+                          ${!summary.hasChangcheSheet ? "-" : escHtml(st.hopeText || "미입력")}
                         </td>
-                        <td class="${st.freeSemAreas.length > 0 ? 'mx-cell-ok' : (st.grade === '1' ? 'mx-cell-warn' : 'mx-cell-muted')}">
-                          ${st.freeSemAreas.length > 0 ? `${st.freeSemAreas.length}영역` : (st.grade === '1' ? "미입력" : "-")}
+                        <td class="${st.freeSemAreas.length > 0 ? 'mx-cell-ok' : ((summary.hasFreeSemSheet && st.grade === '1') ? 'mx-cell-warn' : 'mx-cell-muted')}">
+                          ${st.freeSemAreas.length > 0 ? `${st.freeSemAreas.length}영역` : ((summary.hasFreeSemSheet && st.grade === '1') ? "미입력" : "-")}
                         </td>
-                        <td class="${subjLen === 0 ? 'mx-cell-err' : (subjLen === 1 ? 'mx-cell-warn' : 'mx-cell-ok')}" style="text-align:left; padding-left:10px;">
-                          ${subjLen === 0 ? "0과목 (공란)" : `<strong>${subjLen}과목</strong> <span style="color:var(--text-muted); font-weight:400;">(${escHtml(st.subjects.map(x => x.slice(0, 2)).join(","))})</span>`}
+                        <td class="${!summary.hasSeoteukSheet ? 'mx-cell-muted' : (subjLen === 0 ? 'mx-cell-err' : (subjLen === 1 ? 'mx-cell-warn' : 'mx-cell-ok'))}" style="text-align:left; padding-left:10px;">
+                          ${!summary.hasSeoteukSheet ? "-" : (subjLen === 0 ? "0과목 (공란)" : `<strong>${subjLen}과목</strong> <span style="color:var(--text-muted); font-weight:400;">(${escHtml(st.subjects.map(x => x.slice(0, 2)).join(","))})</span>`)}
                         </td>
-                        <td class="${st.readingFilled ? 'mx-cell-ok' : 'mx-cell-warn'}">${st.readingFilled ? "입력" : "미입력"}</td>
-                        <td class="${st.behaviorFilled ? 'mx-cell-ok' : 'mx-cell-warn'}">${st.behaviorFilled ? "입력" : "공란"}</td>
+                        <td class="${!summary.hasReadingSheet ? 'mx-cell-muted' : (st.readingFilled ? 'mx-cell-ok' : 'mx-cell-warn')}">${!summary.hasReadingSheet ? "-" : (st.readingFilled ? "입력" : "미입력")}</td>
+                        <td class="${!summary.hasBehaviorSheet ? 'mx-cell-muted' : (st.behaviorFilled ? 'mx-cell-ok' : 'mx-cell-warn')}">${!summary.hasBehaviorSheet ? "-" : (st.behaviorFilled ? "입력" : "공란")}</td>
                         <td class="${st.errCount > 0 ? 'mx-cell-err' : (st.warnCount > 0 ? 'mx-cell-warn' : 'mx-cell-ok')}">
                           <span class="mx-inline">
                             ${st.errCount > 0 ? `<span class="dot dot-err"></span>심각 ${st.errCount}` : ""}
@@ -6248,13 +6395,14 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           return { label: "임원 중복 기재", token: m, arrowTo: "", note: "" };
         }
         if (t.includes("종료일 연도 오타")) return { label: "임원 종료연도 오타", token: m, arrowTo: "", note: "" };
-        if (t.includes("본교 기준일과 다름")) return { label: "임원 재임기간 불일치", token: m, arrowTo: "", note: "" };
+        if (t.includes("기준일과 다름")) return { label: "임원 재임기간 불일치", token: m, arrowTo: "", note: "" };
         if (t.includes("비표준 명칭")) return { label: "임원 비표준 명칭", token: m, arrowTo: "", note: "(회장·부회장)" };
         return { label: "임원 재임기간 누락", token: m, arrowTo: "", note: "" };
       }
 
-      // R14 자율동아리 30자 초과
+      // R14 자율동아리 30자 초과 / 정성평가 금지
       if (rid === "R14") {
+        if (t.includes("정성평가")) return { label: "자율동아리 정성평가 금지", token: m, arrowTo: "", note: "(30자 소개만 가능)" };
         const cm = t.match(/\((\d+자)\)/);
         return { label: "자율동아리 30자 초과", token: "", arrowTo: "", note: cm ? `(${cm[1]})` : "" };
       }
@@ -6421,7 +6569,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       }
 
       tbody.innerHTML = filtered.map(rec => {
-        const meta = CATEGORY_META[rec.role] || { short: rec.colHeader, maxChars: 500, maxBytes: 1500 };
+        const meta = getEffectiveLimit(rec.role, rec.subject);
         const charLen = rec.text.length;
         const byteLen = calcNeisBytes(rec.text);
         const overLimit = meta.maxBytes > 0 && byteLen > meta.maxBytes;
@@ -6579,25 +6727,25 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             const hasAutonOtherErr = st.autonIssues.some(i => i.ruleId !== "R13" && i.sev === "ERR");
             matrixRows.push([
               st.grade, st.cls, st.num, st.name,
-              st.personalWarn ? "주소 연속표기 확인" : "정상",
-              st.attendStatus,
-              st.volCount === 0 ? "0시간(미입력)" : `${st.volHours}시간(${st.volCount}건)${st.volMissingCommon ? " [공통봉사누락확인]" : ""}`,
-              !st.autonFilled ? "미입력(공란)" : (hasOfficerErr ? "임원중복/재임기간누락 오류" : (hasAutonOtherErr ? "오류 검출" : "입력완료")),
-              st.clubFilled ? "입력완료" : "미입력(공란)",
-              st.hopeText || "미입력",
-              st.careerFilled ? "입력완료" : "미입력(공란)",
-              st.freeSemAreas.length > 0 ? st.freeSemAreas.join(", ") : (st.grade === "1" ? "미입력" : "해당없음"),
-              st.subjects.length,
-              st.subjects.join(", ") || "전 과목 미입력(0건)",
-              st.readingFilled ? "입력완료" : "미입력",
-              st.behaviorFilled ? "입력완료" : "미입력(공란)",
+              !summary.hasPersonalSheet ? "-" : (st.personalWarn ? "주소 연속표기 확인" : "정상"),
+              !summary.hasAttendSheet ? "-" : st.attendStatus,
+              !summary.hasVolSheet ? "-" : (st.volCount === 0 ? "0시간(미입력)" : `${st.volHours}시간(${st.volCount}건)${st.volMissingCommon ? " [공통봉사누락확인]" : ""}`),
+              !summary.hasChangcheSheet ? "-" : (!st.autonFilled ? "미입력(공란)" : (hasOfficerErr ? "임원중복/재임기간누락 오류" : (hasAutonOtherErr ? "오류 검출" : "입력완료"))),
+              !summary.hasChangcheSheet ? "-" : (st.clubFilled ? "입력완료" : "미입력(공란)"),
+              !summary.hasChangcheSheet ? "-" : (st.hopeText || "미입력"),
+              !summary.hasChangcheSheet ? "-" : (st.careerFilled ? "입력완료" : "미입력(공란)"),
+              st.freeSemAreas.length > 0 ? st.freeSemAreas.join(", ") : ((summary.hasFreeSemSheet && st.grade === "1") ? "미입력" : "해당없음"),
+              !summary.hasSeoteukSheet ? "-" : st.subjects.length,
+              !summary.hasSeoteukSheet ? "-" : (st.subjects.join(", ") || "전 과목 미입력(0건)"),
+              !summary.hasReadingSheet ? "-" : (st.readingFilled ? "입력완료" : "미입력"),
+              !summary.hasBehaviorSheet ? "-" : (st.behaviorFilled ? "입력완료" : "미입력(공란)"),
               st.errCount, st.warnCount, st.infoCount
             ]);
           }
           const wsMatrix = XLSX.utils.aoa_to_sheet(matrixRows);
           wsMatrix["!cols"] = [
             { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 14 }, { wch: 18 }, { wch: 22 },
-            { wch: 24 }, { wch: 22 }, { wch: 16 }, { wch: 18 }, { wch: 14 }, { wch: 16 },
+            { wch: 24 }, { wch: 22 }, { wch: 16 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 16 },
             { wch: 36 }, { wch: 12 }, { wch: 18 }, { wch: 12 }, { wch: 12 }, { wch: 12 }
           ];
           XLSX.utils.book_append_sheet(wb, wsMatrix, "00_학급학생별_종합현황");
@@ -7395,7 +7543,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         "검출오류_상세내역", "수정가이드", "원문_텍스트", "글자수", "바이트(Byte)", "바이트한도"
       ]];
       target.forEach((r, i) => {
-        const meta = CATEGORY_META[r.role] || { maxBytes: 1500, short: "" };
+        const meta = getEffectiveLimit(r.role, r.subject);
         detailRows.push([
           i + 1,
           r.sheetName,
@@ -7564,7 +7712,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const trimmed = String(text || "").trim();
       if (!trimmed) return [];
 
-      const headerRx = /(\(([^()\r\n]{2,40})\)|\[([^\[\]\r\n]{2,40})\])(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?/g;
+      // (동아리명)(34시간), (자율동아리)(코딩탐구반), (자율동아리:코딩탐구반), 자율동아리(코딩탐구반: 소개), [동아리명] 모두 정밀 인식
+      const headerRx = /(?:\(\s*(자율동아리|학교스포츠클럽)\s*\)\s*(?:\(\s*([^()\r\n]{2,40})\s*\))?(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?|(자율동아리)\s*\(\s*([^():：\r\n]{2,35})(?=\s*[:：\-]|\s*\))|(\(([^()\r\n]{2,40})\)|\[([^\[\]\r\n]{2,40})\])(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?)/g;
       const headers = [];
       let m;
       while ((m = headerRx.exec(trimmed)) !== null) {
@@ -7575,15 +7724,24 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           /[.?!]\s*$/.test(before);
         if (!atValidBoundary) continue;
 
-        const rawInner = m[2] || m[3] || "";
-        if (!isValidClubHeaderName(rawInner)) continue;
-
-        // 괄호 직후 목적격 조사(을/를)가 공백 없이 바로 붙으면 일반 명사구이므로 배제
-        const afterChar = trimmed.slice(m.index + m[0].length, m.index + m[0].length + 2);
-        if (/^[을를](?:\s|$)/.test(afterChar)) continue;
+        let clubName = "";
+        if (m[1]) {
+          const prefixType = m[1].trim();
+          const subClub = m[2] ? normalizeClubName(m[2]) : "";
+          clubName = subClub ? `${prefixType}(${subClub})` : prefixType;
+        } else if (m[3]) {
+          const subClub = normalizeClubName(m[4] || "");
+          clubName = subClub ? `자율동아리(${subClub})` : "자율동아리";
+        } else {
+          const rawInner = m[6] || m[7] || "";
+          if (!isValidClubHeaderName(rawInner)) continue;
+          const afterChar = trimmed.slice(m.index + m[0].length, m.index + m[0].length + 2);
+          if (/^[을를](?:\s|$)/.test(afterChar)) continue;
+          clubName = normalizeClubName(rawInner);
+        }
 
         headers.push({
-          clubName: normalizeClubName(rawInner),
+          clubName,
           startIdx: m.index
         });
       }
