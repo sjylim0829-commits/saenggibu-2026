@@ -2058,29 +2058,36 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
         <div class="form-group">
-          <label>1학기 학급임원 재임기간 (학기 단위)</label>
+          <label>1학기 학급회장 재임기간 (학기 단위)</label>
           <input type="text" id="cfgTerm1" value="2026.03.01.-2026.08.09.">
         </div>
         <div class="form-group">
-          <label>2학기 학급임원 재임기간 (1·2학년)</label>
+          <label>2학기 학급회장 재임기간 (1·2학년)</label>
           <input type="text" id="cfgTerm2G12" value="2026.08.10.-2027.02.28.">
         </div>
         <div class="form-group">
-          <label>2학기 학급임원 재임기간 (3학년)</label>
+          <label>2학기 학급회장 재임기간 (3학년)</label>
           <input type="text" id="cfgTerm2G3" value="2026.08.10.-2026.12.30.">
         </div>
         <div class="form-group">
-          <label>질병결석 사유 출결 특기사항 기준</label>
-          <select id="cfgSickDays">
-            <option value="0" selected>일절 입력하지 않음 (본교 기준: 일수 무관 미기재)</option>
-            <option value="5">연속 5일 이상 질병결석 시 입력 (타교 호환용)</option>
-            <option value="7">연속 7일 이상 질병결석 시 입력 (타교 호환용)</option>
-            <option value="10">연속 10일 이상 질병결석 시 입력 (타교 호환용)</option>
+          <label>학급임원 선출 구성 기준</label>
+          <select id="cfgClassOfficerRule">
+            <option value="PRESIDENT2_NO_VICE" selected>학급회장 2명(남1·여1) · 학급부회장 미선출 (본교 기준)</option>
+            <option value="PRESIDENT1_WITH_VICE">학급회장 1명 · 학급부회장 선출 (타교 호환용)</option>
           </select>
         </div>
       </div>
       <div style="font-size:11.5px; color:var(--text-muted); background:var(--surface-soft, #f8fafc); border:1px solid var(--border-light); border-radius:6px; padding:8px 10px; margin:-4px 0 12px 0; line-height:1.5;">
-        ※ <strong>학급임원은 학기 단위</strong>, <strong>전교회장·전교부회장은 1년 단위</strong>로 <strong>1·2학년(2026.03.01.-2027.02.28.)</strong>, <strong>3학년(2026.03.01.-2026.12.30.)</strong> 기준이 자동 구분 적용됩니다.
+        ※ <strong>본교 학급임원</strong>: 학기당 <strong>학급 회장 2명(남 1명·여 1명)</strong>을 선출하며 <strong>학급 부회장은 선출하지 않음</strong>(학기 단위 기록) / <strong>전교회장·전교부회장</strong>은 <strong>1년 단위</strong>로 <strong>1·2학년(2026.03.01.-2027.02.28.)</strong>, <strong>3학년(2026.03.01.-2026.12.30.)</strong> 기준이 자동 구분 적용됩니다.
+      </div>
+      <div class="form-group">
+        <label>질병결석 사유 출결 특기사항 기준</label>
+        <select id="cfgSickDays">
+          <option value="0" selected>일절 입력하지 않음 (본교 기준: 일수 무관 미기재)</option>
+          <option value="5">연속 5일 이상 질병결석 시 입력 (타교 호환용)</option>
+          <option value="7">연속 7일 이상 질병결석 시 입력 (타교 호환용)</option>
+          <option value="10">연속 10일 이상 질병결석 시 입력 (타교 호환용)</option>
+        </select>
       </div>
       <div class="form-group">
         <label>미인정결석 및 지각·조퇴·결과 사유 입력 허용 여부</label>
@@ -2168,6 +2175,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       term2G3: "2026.08.10.-2026.12.30.",
       yearG12: "2026.03.01.-2027.02.28.", // 전교회장·전교부회장 1년 단위 (1·2학년)
       yearG3: "2026.03.01.-2026.12.30.",  // 전교회장·전교부회장 1년 단위 (3학년)
+      classPresidentQuota: 2,              // 학기당 학급 회장 정원 (본교 기준: 남 1명·여 1명 총 2명)
+      allowClassVicePresident: false,      // 학급 부회장 운영 여부 (본교 기준: 학급 부회장 미선출)
       sickDaysThreshold: 0, // 0 = 질병결석 특기사항 일절 입력하지 않음 (일수 무관 미기재 — 본교 기준)
       allowUnexcusedNote: false
     };
@@ -3492,7 +3501,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       { id: "R10", group: "SECTION_RULE", sev: "ERR", title: "[과세특/행특] 자율동아리 및 정규교육과정 외 학교스포츠클럽 기재 금지", ref: "2026 기재요령 p.66, p.107", desc: "자율동아리는 동아리활동란에만(동아리명+30자 소개) 기재 가능하며 과세특·행특 기재 불가. 정규교육과정 외 학교스포츠클럽 역시 체육 과세특 외 타 과목/행특 기재 불가." },
       { id: "R11", group: "SECTION_RULE", sev: "ERR", title: "[체육 과세특] PAPS(학생건강체력평가) 2~5등급 기재 금지 (1등급만 허용)", ref: "2026 기재요령 p.107", desc: "체육 과세특에 PAPS 등급을 기재할 때는 '1등급'만 입력 가능하며, 2등급~5등급은 입력 불가." },
       { id: "R12", group: "SECTION_RULE", sev: "WARN", title: "[과세특] 영재교육원·발명교육센터 구체적 기관명 표기 주의", ref: "2026 기재요령 p.19, p.109", desc: "영재교육 및 발명교육 수료 내용 기재 시 대학명·교육지원청명을 뺀 '영재교육원', '영재학급', '발명교육센터'로만 통칭 기재해야 함." },
-      { id: "R13", group: "ATTEND_READ", sev: "WARN", title: "[창체-자율] 임원 재임기간 표기 형식 및 본교 기준일(학급 학기단위 / 전교 1년단위) 점검", ref: "2026 학년초 학교장 결정사항 및 학업성적관리위 심의(2026.3.11.)", desc: "학급임원(학기 단위): 1학기(2026.03.01.-2026.08.09.), 2학기 1·2학년(2026.08.10.-2027.02.28.), 2학기 3학년(2026.08.10.-2026.12.30.) / 전교회장·전교부회장(1년 단위): 1·2학년(2026.03.01.-2027.02.28.), 3학년(2026.03.01.-2026.12.30.) 기준일 및 '2026.02.28.' 연도 오타 점검." },
+      { id: "R13", group: "ATTEND_READ", sev: "WARN", title: "[창체-자율] 임원 직책(학급회장 남1·여1, 학급부회장 없음) 및 재임기간(학급 학기단위 / 전교 1년단위) 점검", ref: "2026 학년초 학교장 결정사항 및 학업성적관리위 심의(2026.3.11.)", desc: "본교 학급임원은 학기당 학급 회장 2명(남 1명·여 1명)만 선출하며 학급 부회장은 선출하지 않음('학급 부회장' 기재 시 오류, 동일 학기 학급 회장 2명 정상·3명 이상 또는 동일 성별 중복 점검). 학급 회장(학기 단위): 1학기(2026.03.01.-2026.08.09.), 2학기 1·2학년(2026.08.10.-2027.02.28.), 2학기 3학년(2026.08.10.-2026.12.30.) / 전교회장·전교부회장(1년 단위): 1·2학년(2026.03.01.-2027.02.28.), 3학년(2026.03.01.-2026.12.30.) 및 '2026.02.28.' 연도 오타 점검." },
       { id: "R14", group: "SECTION_RULE", sev: "ERR", title: "[창체-동아리] 자율동아리 30자 소개 제한 및 정성평가 기재 금지", ref: "2026 기재요령 p.66", desc: "자율동아리는 학기초 학교장 승인 후 '동아리명과 간단한 소개(30자 이내)'만 입력하며, 개별 활동 결과나 소감은 입력하지 않음." },
       { id: "R15", group: "SECTION_RULE", sev: "ERR", title: "[봉사활동] 활동내용란 정성적 평가 금지, 단순 기부 제외, 평일 8시간 초과 금지", ref: "2026 기재요령 p.71~75", desc: "봉사활동 내용란에는 객관적 사실만 기재하며 정성적 평가(보람을 느낌 등) 기재 금지. 단순 물품/성금 기부 입력 불가. 평일 수업시수+봉사시간 8시간 초과 불가(헌혈 제외)." },
       { id: "R16", group: "ATTEND_READ", sev: "ERR", title: "[독서활동] '도서명(저자)' 형식 엄수, 감상문 금지, 정기간행물(ISSN) 및 중복도서 검출", ref: "2026 기재요령 p.119~120", desc: "독서성향·감상문을 적지 않고 '도서명(저자)'만 기재. 정기간행물(ISSN) 기재 불가, 동일 학생 내 중복 도서 입력 점검 (단, 2026 개정으로 도서명 내 대학/기관/특수기호는 허용)." },
@@ -4970,13 +4979,34 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
       }
 
-      // [R13] 창체-자율활동 임원 재임기간 형식 및 본교 기준일 / 연도 오타 검증
+      // [R13] 창체-자율활동 임원 직책(학급회장 남1·여1, 학급부회장 미선출) 및 재임기간 형식·본교 기준일 검증
       if (role === "CHANG_AUTONOMOUS") {
         if (/반장|부반장/.test(text)) {
           const m = text.match(/부?반장/)[0];
+          const stdOfficerDesc = APP_CONFIG.allowClassVicePresident
+            ? "학급 임원 명칭은 학칙에 따른 공식 명칭('회장', '부회장')을 사용하며 반드시 괄호 안에 재임기간(YYYY.MM.DD.-YYYY.MM.DD.)을 병기해야 합니다."
+            : "본교 학급 임원은 학기당 '학급 회장'(남 1명·여 1명)만 선출하며 '반장·부반장·학급 부회장' 명칭은 사용하지 않습니다. 공식 명칭('학급 회장')과 괄호 안 재임기간(YYYY.MM.DD.-YYYY.MM.DD.)을 병기해야 합니다.";
           addIssue("WARN", "ATTEND_READ", "R13", `임원 비표준 명칭('${m}') 사용 및 재임기간 누락 점검`, m,
-            `학급 임원 명칭은 학칙에 따른 공식 명칭('회장', '부회장')을 사용하며 반드시 괄호 안에 재임기간(YYYY.MM.DD.-YYYY.MM.DD.)을 병기해야 합니다.`,
-            `'학급 회장(2026.03.01.-2026.08.09.)' 등 공식 명칭과 학기 단위 재임기간을 입력하세요.`, "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+            stdOfficerDesc,
+            `'학급 회장(${APP_CONFIG.term1})' 등 공식 명칭과 학기 단위 재임기간을 입력하세요.`, "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+        }
+        // 본교 기준: 학급 부회장 미선출 ('학급 부회장' 또는 전교·학생회 표기 없는 학기 부회장 오기재 검출)
+        if (!APP_CONFIG.allowClassVicePresident) {
+          const vpRx = /(?:(1학기|2학기)\s*)?(?:(학급)\s*)?부회장/g;
+          let vpM;
+          while ((vpM = vpRx.exec(text)) !== null) {
+            const fullVp = vpM[0].trim();
+            const beforeVp = text.slice(Math.max(0, vpM.index - 18), vpM.index);
+            const afterVp = text.slice(vpM.index + vpM[0].length, vpM.index + vpM[0].length + 6);
+            const isExplicitClassVp = Boolean(vpM[2]) || Boolean(vpM[1]); // '학급 부회장' 또는 '1학기/2학기 부회장'
+            const hasSchoolwidePrefix = /(?:전교|학생\s*자치회|학생회|자치회)\s*(?:회장\s*[·,/및]\s*)?$/.test(beforeVp);
+            const isGeneralElection = !isExplicitClassVp && /^\s*선거/.test(afterVp);
+            if (isExplicitClassVp || (!hasSchoolwidePrefix && !isGeneralElection)) {
+              addIssue("ERR", "ATTEND_READ", "R13", `본교 미운영 직책('${fullVp}') 오기재 (본교는 학급 회장 남1·여1만 선출, 학급 부회장 없음)`, fullVp,
+                "본교는 학기별로 학급 회장 2명(남 1명, 여 1명)만 선출하며 '학급 부회장' 직책은 선출하지 않습니다. '학급 회장'의 오기재이거나 '전교부회장(1년 단위)'의 '전교' 표기 누락인지 확인하세요.",
+                `학급 임원이면 '학급 회장(${APP_CONFIG.term1})'으로 수정하고, 전교 학생회 부회장이면 '전교부회장(${APP_CONFIG.yearG12})'으로 명확히 표기하세요.`, "본교 학칙 및 임원 선출 기준");
+            }
+          }
         }
         const dateRangeRx = /\(?\s*(202[0-9]\.[0-9]{2}\.[0-9]{2}\.?)\s*[-~]\s*(202[0-9]\.[0-9]{2}\.[0-9]{2}\.?)\s*\)?/g;
         let hasDateRange = false;
@@ -5011,14 +5041,14 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             } else {
               const validClass = [APP_CONFIG.term1, APP_CONFIG.term2G12, APP_CONFIG.term2G3];
               if (!validClass.includes(normPeriod)) {
-                addIssue("WARN", "ATTEND_READ", "R13", `학급임원 재임기간(학기 단위) 기준일과 다름: '${fullPeriod}'`, fullPeriod,
-                  `학급임원은 학기 단위로 기재합니다: 1학기(${APP_CONFIG.term1}), 2학기 1·2학년(${APP_CONFIG.term2G12}), 2학기 3학년(${APP_CONFIG.term2G3}). ※ 1년 단위(${APP_CONFIG.yearG12} / ${APP_CONFIG.yearG3})는 전교회장·전교부회장만 해당 (전출입·중도 사임은 예외 인정)`,
+                addIssue("WARN", "ATTEND_READ", "R13", `학급회장 재임기간(학기 단위) 기준일과 다름: '${fullPeriod}'`, fullPeriod,
+                  `학급 회장(남 1명·여 1명)은 학기 단위로 기재합니다: 1학기(${APP_CONFIG.term1}), 2학기 1·2학년(${APP_CONFIG.term2G12}), 2학기 3학년(${APP_CONFIG.term2G3}). ※ 1년 단위(${APP_CONFIG.yearG12} / ${APP_CONFIG.yearG3})는 전교회장·전교부회장만 해당 (전출입·중도 사임은 예외 인정)`,
                   "전교회장·전교부회장(1년 단위) 또는 전출입 예외가 아니라면 학기 단위 기준 재임기간을 일치시키세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
               }
             }
           }
         }
-        const officerActRx = /(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장|학생(?:자치)?회?\s*(?:부)?회장)(?!\s*선거)/;
+        const officerActRx = /(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장|학생(?:자치)?회?\s*(?:부)?회장)(?!\s*(?:[·,/및]\s*(?:전교\s*)?(?:부)?회장\s*)?선거)/;
         if (officerActRx.test(text) && !hasDateRange) {
           const m = text.match(officerActRx)[0];
           const samplePeriod = /전교|학생/.test(m) ? APP_CONFIG.yearG12 : APP_CONFIG.term1;
@@ -5387,6 +5417,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const colClass = findCol(/^(반|학반)$/);
         const colNum   = findCol(/^(번호)$/);
         const colName  = findCol(/^(성명|학생성명|이름)$/);
+        const colSex   = findCol(/^(성별|남녀)$/);
 
         for (let r = sheet.headerRowIdx + 1; r < sheet.rawRows.length; r++) {
           const row = sheet.rawRows[r] || [];
@@ -5394,13 +5425,17 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           const nmStr  = colName >= 0 ? String(row[colName] || "").trim() : "";
           const grStr  = colGrade >= 0 ? String(row[colGrade] || "").trim() : "";
           const clStr  = colClass >= 0 ? String(row[colClass] || "").trim() : "";
+          const sxRaw  = colSex >= 0 ? String(row[colSex] || "").trim() : "";
+          const sxStr  = /^(남|남자|남학생|M)$/i.test(sxRaw) ? "남" : (/^(여|여자|여학생|F)$/i.test(sxRaw) ? "여" : "");
           if (nmStr && nmStr.length >= 2 && nmStr.length <= 6 && /^[가-힣]+$/.test(nmStr)) {
             globalKoreanNamesSet.add(nmStr);
           }
           if (numStr && /^\d+$/.test(numStr) && nmStr && nmStr !== "(학급 전체)") {
             const numInt = parseInt(numStr, 10);
             if (!globalRosterMap.has(numInt)) {
-              globalRosterMap.set(numInt, { num: numStr, numInt, name: nmStr, grade: grStr, cls: clStr });
+              globalRosterMap.set(numInt, { num: numStr, numInt, name: nmStr, grade: grStr, cls: clStr, gender: sxStr });
+            } else if (sxStr && !globalRosterMap.get(numInt).gender) {
+              globalRosterMap.get(numInt).gender = sxStr;
             }
           }
         }
@@ -5564,17 +5599,24 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
 
         // 4단계: 시트 단위 교차검증 (A: 동일 학급 내 학급회장 중복 기재, B: 수상명 띄어쓰기 불일치, C: 학급 공통 봉사활동 누락자 검출)
-        // [교차검증 A] 창체-자율활동 내 동일 임원직 중복 기재 점검 (회장 2명+ 심각오류, 부회장 3명+ 주의확인, 전교회장·부회장 1년단위 무학기 표기 포함)
+        // [교차검증 A] 창체-자율활동 내 임원 정원 초과 및 성별 중복 점검
+        // - 본교 기준: 학급 회장은 학기당 남 1명·여 1명 총 2명 선출(2명까지 정상, 3명+ 심각오류, 남녀공학 학급에서 2명이 동일 성별이면 주의확인), 학급 부회장은 미선출(개별 R13에서 ERR 검출)
+        // - 전교회장: 2명+ 심각오류 / 전교부회장: 3명+ 주의확인
         const officerRoleMap = new Map();
+        const rosterGenderByNum = new Map((WORKBOOK_STATE.classRoster || []).map(s => [String(s.num), s.gender || ""]));
+        const rosterGendersSet = new Set(Array.from(rosterGenderByNum.values()).filter(Boolean));
+        const isCoedClass = rosterGendersSet.has("남") && rosterGendersSet.has("여");
+
         for (const rec of records) {
           if (rec.role === "CHANG_AUTONOMOUS" && rec.text) {
-            const roleRx = /(?:(1학기|2학기)\s*)?(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장)(?!\s*선거)/g;
+            const roleRx = /(?:(1학기|2학기)\s*)?(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장)(?!\s*(?:[·,/및]\s*(?:전교\s*)?(?:부)?회장\s*)?선거)/g;
             let m;
             while ((m = roleRx.exec(rec.text)) !== null) {
               const semPart = m[1] || "";
               const rawTitle = m[2].replace(/\s+/g, " ").trim();
               const isSchoolwide = rawTitle.startsWith("전교");
               if (!isSchoolwide && !semPart) continue; // 학기 미표기 학급임원은 개별 R13 규칙에서 점검
+              if (!isSchoolwide && rawTitle.includes("부회장") && !APP_CONFIG.allowClassVicePresident) continue; // 본교 미운영 직책은 개별 R13에서 이미 ERR 처리
               const normTitle = isSchoolwide
                 ? (rawTitle.includes("부회장") ? "전교부회장" : "전교회장")
                 : `${semPart} ${rawTitle}`;
@@ -5586,9 +5628,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           }
         }
         for (const [normRole, items] of officerRoleMap.entries()) {
+          const isClassPresident = normRole.endsWith("학급 회장");
           const isVice = normRole.includes("부회장");
-          const minDupCount = isVice ? 3 : 2; // 학급·전교 부회장은 2인 선출 학급이 흔하므로 3명 이상일 때만 주의 확인
-          if (items.length >= minDupCount) {
+          const maxAllowed = isClassPresident
+            ? (APP_CONFIG.classPresidentQuota || 2)
+            : (isVice ? 2 : 1);
+
+          if (items.length > maxAllowed) {
             const holderLabels = items.map(x => `${x.rec.num ? x.rec.num + "번 " : ""}${x.rec.studentName}`);
             const dupSev = isVice ? "WARN" : "ERR";
             for (const item of items) {
@@ -5598,13 +5644,34 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                 ruleId: "R13",
                 title: `동일 학급 내 '${normRole}' ${items.length}명 중복 기재 (${holderLabels.join(", ")})`,
                 matchedText: item.matched,
-                reason: isVice
-                  ? `한 학급에 '${normRole}'이 ${items.length}명(${holderLabels.join(", ")})에게 입력되어 있습니다. 부회장 정원(통상 1~2명) 초과 또는 학기 구분 오타 여부를 확인하세요.`
-                  : `한 학급에 단일 직책인 '${normRole}'이 ${items.length}명(${holderLabels.join(", ")})에게 중복 입력되어 있습니다! 1학기/2학기 구분 오타이거나 정·부회장 직책 오기재일 가능성이 높습니다.`,
-                suggestion: `임원 선출 대장을 확인하여 1학기/2학기 구분 및 회장·부회장 명칭과 재임기간을 정확히 수정하세요.`,
+                reason: isClassPresident
+                  ? `본교 학급 회장은 학기당 ${maxAllowed === 2 ? "남 1명·여 1명 총 2명" : "1명"}을 선출하나, 현재 한 학급에 '${normRole}'이 ${items.length}명(${holderLabels.join(", ")})에게 입력되어 있습니다! 중도 전출·재선출 예외가 아니라면 1·2학기 구분 오타 여부를 확인하세요.`
+                  : (isVice
+                      ? `한 학급에 '${normRole}'이 ${items.length}명(${holderLabels.join(", ")})에게 입력되어 있습니다. 부회장 정원 초과 또는 오기재 여부를 확인하세요.`
+                      : `한 학급에 단일 직책인 '${normRole}'이 ${items.length}명(${holderLabels.join(", ")})에게 중복 입력되어 있습니다! 직책 오기재 여부를 확인하세요.`),
+                suggestion: `임원 선출 대장을 확인하여 학기 구분 및 직책 명칭·재임기간을 정확히 수정하세요.`,
                 ref: "현장점검 임원 대조 필수 항목"
               });
               updateRecordSeverity(item.rec);
+            }
+          } else if (isClassPresident && maxAllowed === 2 && items.length === 2 && !APP_CONFIG.allowClassVicePresident && isCoedClass) {
+            const g0 = rosterGenderByNum.get(String(items[0].rec.num || "")) || "";
+            const g1 = rosterGenderByNum.get(String(items[1].rec.num || "")) || "";
+            if (g0 && g1 && g0 === g1) {
+              const holderLabels = items.map(x => `${x.rec.num ? x.rec.num + "번 " : ""}${x.rec.studentName}(${g0})`);
+              for (const item of items) {
+                item.rec.issues.push({
+                  sev: "WARN",
+                  group: "CROSS_CHECK",
+                  ruleId: "R13",
+                  title: `동일 학급 내 '${normRole}' 2명 동일 성별(${g0}학생 2명) 기재 확인 (${holderLabels.join(", ")})`,
+                  matchedText: item.matched,
+                  reason: `본교 학급 회장은 학기당 남 1명·여 1명씩 선출하나, 현재 '${normRole}' 2명(${holderLabels.join(", ")})이 모두 ${g0}학생으로 기재되어 있습니다(중도 전출·재선출 예외가 아니라면 1·2학기 구분 오타일 수 있음).`,
+                  suggestion: `1·2학기 학급 회장 선출 명단(남 1명·여 1명)과 학기 표기를 대조하여 확인하세요.`,
+                  ref: "본교 학급임원 선출 기준"
+                });
+                updateRecordSeverity(item.rec);
+              }
             }
           }
         }
@@ -5878,7 +5945,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         } else if (rec.role === "CHANG_AUTONOMOUS") {
           if (rec.text) st.autonFilled = true;
           for (const iss of rec.issues) {
-            if (iss.ruleId === "R13" && iss.title.includes("중복 기재")) officerDupList.push(`${st.num}번 ${st.name}`);
+            if (iss.ruleId === "R13" && (iss.sev === "ERR" || iss.title.includes("동일 성별"))) {
+              officerDupList.push(`${st.num}번 ${st.name}`);
+            }
             if (iss.title.includes("재임기간") && iss.title.includes("누락")) officerMissingPeriod.push(`${st.num}번 ${st.name}`);
             st.autonIssues.push(iss);
           }
@@ -6040,7 +6109,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                 </div>
                 ${summary.hasChangcheSheet ? `
                   <div class="ov-stat-line"><span>입력 현황: 자율·자치 <strong style="color:${autonCnt < totalStu ? 'var(--danger)' : 'var(--success)'}">${autonCnt}/${totalStu}</strong> · 동아리 <strong style="color:${clubCnt < totalStu ? 'var(--danger)' : 'var(--success)'}">${clubCnt}/${totalStu}</strong> · 진로 <strong style="color:${careerCnt < totalStu ? 'var(--danger)' : 'var(--success)'}">${careerCnt}/${totalStu}</strong></span></div>
-                  ${summary.officerDupList.length > 0 ? `<div class="ov-line-item is-err"><span class="dot dot-err"></span><div><strong>임원직 중복·재임기간 누락</strong> ${escHtml(summary.officerDupList.join(", "))}</div></div>` : ""}
+                  ${summary.officerDupList.length > 0 ? `<div class="ov-line-item is-err"><span class="dot dot-err"></span><div><strong>임원 직책·재임기간 오류 (${summary.officerDupList.length}명)</strong> ${escHtml(summary.officerDupList.join(", "))}</div></div>` : ""}
                   ${summary.autonMissingStudents.length > 0 ? `<div class="ov-line-item is-warn"><span class="dot dot-warn"></span><div><strong>자율·자치 미입력 (${summary.autonMissingStudents.length}명)</strong> ${escHtml(summary.autonMissingStudents.slice(0, 8).join(", "))}${summary.autonMissingStudents.length > 8 ? ` 외 ${summary.autonMissingStudents.length - 8}명` : ""}</div></div>` : ""}
                   ${summary.clubMissingStudents.length > 0 ? `<div class="ov-line-item is-warn"><span class="dot dot-warn"></span><div><strong>동아리 미입력 (${summary.clubMissingStudents.length}명)</strong> ${escHtml(summary.clubMissingStudents.slice(0, 8).join(", "))}${summary.clubMissingStudents.length > 8 ? ` 외 ${summary.clubMissingStudents.length - 8}명` : ""}</div></div>` : ""}
                   ${summary.hopeUnconfirmed.length > 0 ? `<div class="ov-stat-line" style="font-size:12px;"><span>진로 희망 미확정 (${summary.hopeUnconfirmed.length}명): ${escHtml(summary.hopeUnconfirmed.join(", "))}</span></div>` : ""}
@@ -6387,16 +6456,21 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       // R12 영재·발명 기관명
       if (rid === "R12") return { label: "영재·발명 기관명 금지", token: m, arrowTo: "", note: "" };
 
-      // R13 임원 명칭 · 재임기간 · 중복
+      // R13 임원 명칭 · 미운영 직책 · 재임기간 · 정원초과/성별중복
       if (rid === "R13") {
+        if (t.includes("미운영 직책")) return { label: "학급 부회장 직책 없음", token: m, arrowTo: "", note: "(본교 학급회장 남1·여1만 선출)" };
+        if (t.includes("동일 성별")) {
+          const gm = t.match(/동일 성별\(([^)]+)\)\s*기재 확인\s*\(([^)]+)\)/);
+          return { label: "학급회장 성별 중복 확인", token: m, arrowTo: "", note: gm ? `(${gm[2]})` : "(남1·여1 기준 확인)" };
+        }
         if (t.includes("중복 기재")) {
           const dup = t.match(/내 '([^']+)'\s*(\d+명)\s*중복 기재\s*\(([^)]+)\)/);
-          if (dup) return { label: "임원 중복 기재", token: dup[1], arrowTo: "", note: `${dup[2]} (${dup[3]})` };
-          return { label: "임원 중복 기재", token: m, arrowTo: "", note: "" };
+          if (dup) return { label: "임원 정원초과·중복", token: dup[1], arrowTo: "", note: `${dup[2]} (${dup[3]})` };
+          return { label: "임원 정원초과·중복", token: m, arrowTo: "", note: "" };
         }
         if (t.includes("종료일 연도 오타")) return { label: "임원 종료연도 오타", token: m, arrowTo: "", note: "" };
         if (t.includes("기준일과 다름")) return { label: "임원 재임기간 불일치", token: m, arrowTo: "", note: "" };
-        if (t.includes("비표준 명칭")) return { label: "임원 비표준 명칭", token: m, arrowTo: "", note: "(회장·부회장)" };
+        if (t.includes("비표준 명칭")) return { label: "임원 비표준 명칭", token: m, arrowTo: "", note: APP_CONFIG.allowClassVicePresident ? "(회장·부회장)" : "(학급 회장)" };
         return { label: "임원 재임기간 누락", token: m, arrowTo: "", note: "" };
       }
 
@@ -7641,6 +7715,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       document.getElementById("cfgTerm1").value = APP_CONFIG.term1;
       document.getElementById("cfgTerm2G12").value = APP_CONFIG.term2G12;
       document.getElementById("cfgTerm2G3").value = APP_CONFIG.term2G3;
+      const officerSel = document.getElementById("cfgClassOfficerRule");
+      if (officerSel) {
+        officerSel.value = (!APP_CONFIG.allowClassVicePresident && APP_CONFIG.classPresidentQuota === 2)
+          ? "PRESIDENT2_NO_VICE"
+          : "PRESIDENT1_WITH_VICE";
+      }
       document.getElementById("cfgSickDays").value = String(APP_CONFIG.sickDaysThreshold);
       document.getElementById("cfgAllowUnexcusedNote").value = String(APP_CONFIG.allowUnexcusedNote);
       document.getElementById("settingsModal").classList.add("open");
@@ -7657,6 +7737,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const endG3  = (APP_CONFIG.term2G3.split("-")[1] || "2026.12.30.").trim();
       APP_CONFIG.yearG12 = `2026.03.01.-${endG12}`;
       APP_CONFIG.yearG3  = `2026.03.01.-${endG3}`;
+      const officerSel = document.getElementById("cfgClassOfficerRule");
+      const isYeongseoMode = !officerSel || officerSel.value === "PRESIDENT2_NO_VICE";
+      APP_CONFIG.classPresidentQuota = isYeongseoMode ? 2 : 1;
+      APP_CONFIG.allowClassVicePresident = !isYeongseoMode;
       APP_CONFIG.sickDaysThreshold = parseInt(document.getElementById("cfgSickDays").value || "0", 10);
       APP_CONFIG.allowUnexcusedNote = document.getElementById("cfgAllowUnexcusedNote").value === "true";
       document.getElementById("hdrSchoolName").textContent = APP_CONFIG.schoolName;
