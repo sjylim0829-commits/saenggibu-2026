@@ -2270,6 +2270,76 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       return /^\d+\.0$/.test(s) ? s.slice(0, -2) : s;
     }
 
+    // 나이스 교과담임·창체담당 엑셀의 '반/번호' 결합 표기('6/1', '06/01', '6-1', '6반 1번' 및 엑셀 자동 날짜변환 '2026-06-01', '6/1/26', '6월 1일') 정밀 분리
+    function parseClassSlashNum(val, allowDateRescue = false) {
+      const s = String(val ?? "").trim();
+      if (!s) return null;
+      let m = s.match(/^0*(\d{1,2})\s*[\/\-·]\s*0*(\d{1,2})$/);
+      if (m) return { cls: String(parseInt(m[1], 10)), num: String(parseInt(m[2], 10)) };
+      m = s.match(/^0*(\d{1,2})\s*반\s*0*(\d{1,2})\s*번?$/);
+      if (m) return { cls: String(parseInt(m[1], 10)), num: String(parseInt(m[2], 10)) };
+      if (allowDateRescue) {
+        m = s.match(/^\d{4}[\/\-]0*(\d{1,2})[\/\-]0*(\d{1,2})$/);
+        if (m) return { cls: String(parseInt(m[1], 10)), num: String(parseInt(m[2], 10)) };
+        m = s.match(/^0*(\d{1,2})\/0*(\d{1,2})\/\d{2,4}$/);
+        if (m) return { cls: String(parseInt(m[1], 10)), num: String(parseInt(m[2], 10)) };
+        m = s.match(/^0*(\d{1,2})\s*월\s*0*(\d{1,2})\s*일$/);
+        if (m) return { cls: String(parseInt(m[1], 10)), num: String(parseInt(m[2], 10)) };
+      }
+      return null;
+    }
+
+    // UTF-8 및 한글 Windows 엑셀 CP949(EUC-KR) CSV 자동 감지 디코더
+    function decodeTextBufferSmart(buf) {
+      const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+      if (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) {
+        return new TextDecoder("utf-8").decode(u8.subarray(3));
+      }
+      try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(u8);
+      } catch (_) {
+        try {
+          return new TextDecoder("euc-kr").decode(u8);
+        } catch (__) {
+          return new TextDecoder("utf-8").decode(u8);
+        }
+      }
+    }
+
+    // RFC-4180 호환 구분자(탭 '\t' 또는 쉼표 ',') 행·열 파서 (셀 내부 줄바꿈·쉼표 인용 필드 완벽 보존)
+    function parseDelimitedRows(raw, delim = "\t") {
+      const text = String(raw || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+      const rows = [];
+      let row = [], cell = "", i = 0;
+      while (i < text.length) {
+        const ch = text[i];
+        if (ch === '"' && cell === "") {
+          let j = i + 1, buf = "", closed = false;
+          while (j < text.length) {
+            if (text[j] === '"') {
+              if (text[j + 1] === '"') { buf += '"'; j += 2; continue; }
+              closed = true;
+              break;
+            }
+            buf += text[j];
+            j++;
+          }
+          const nextCh = text[j + 1];
+          if (closed && (nextCh === undefined || nextCh === delim || nextCh === "\n")) {
+            cell = buf;
+            i = j + 1;
+            continue;
+          }
+        }
+        if (ch === delim) { row.push(cell); cell = ""; }
+        else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+        else cell += ch;
+        i++;
+      }
+      if (cell !== "" || row.length > 0) { row.push(cell); rows.push(row); }
+      return rows.map(r => r.map(c => String(c ?? ""))).filter(r => r.some(c => c.trim()));
+    }
+
     function isNeisPageFooterRow(row) {
       const nonEmpty = (row || []).map(c => cleanNeisNum(c)).filter(c => c !== "");
       if (nonEmpty.length >= 3) {
@@ -2504,12 +2574,18 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         let hasAreaAndNoteHdr = false;
         let hasAlreadyFlatChangcheHdr = false;
         for (let r = 0; r < scanLimit; r++) {
-          const joined = (rawRows[r] || []).map(c => String(c ?? "").replace(/\s+/g, "")).join("|");
+          const cells = (rawRows[r] || []).map(c => String(c ?? "").replace(/\s+/g, ""));
+          const joined = cells.join("|");
           if (joined.includes("동아리활동특기사항") || joined.includes("진로활동특기사항")) {
             hasAlreadyFlatChangcheHdr = true;
             break;
           }
-          if ((joined.includes("과목") || joined.includes("학년") || joined.includes("학기")) && joined.includes("번호") && joined.includes("성명") && joined.includes("세부능력") && !joined.includes("|반|")) {
+          // NEIS 교과담임·창체담당 엑셀 내려받기/업로드 양식('학년도', '반/번호', '학생개인번호', '학번', '반' 등 이미 1행=1학생 평면 표 구조)은 OzReport 병합해제 대상이 아님
+          if (cells.some(c => /^(학년도|반\/번호|반-번호|반·번호|학급\/번호|학반\/번호|반번호|학생개인번호|개인번호|학번|반|학반)$/.test(c))) {
+            hasAlreadyFlatChangcheHdr = true;
+            break;
+          }
+          if (cells.some(c => /^(과목|과목명|학년|학기)$/.test(c)) && cells.includes("번호") && cells.some(c => /^(성명|이름|학생성명)$/.test(c)) && cells.some(c => c.includes("세부능력"))) {
             reportTitle = "세부능력및특기사항";
             break;
           }
@@ -3439,8 +3515,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const h = String(headerName || "").replace(/\s+/g, "");
       const s = String(sheetName || "").replace(/\s+/g, "");
 
-      // 메타데이터/숫자 열은 검사 제외(메타) 처리 (1학년 과세특의 '자유학기', '학교자율시간' 여부 표시 열 포함)
-      if (/^(학년|반|학반|번호|성명|학생성명|이름|성별|주민등록번호|이력학년|이력반|이력번호|과목|과목명|교과|교과명|영역|학기|학기구분|자유학기|자유학기여부|학교자율시간|학교자율시간여부|자율시간|자유학기\/자율시간|강의실|비고|성취도|원점수|과목평균|수강자수|표준편차|이수여부|이수단위|선택|일자|일자또는기간|기간|일시|장소|주관기관|장소또는주관기관명|시간|봉사시간|시간누계|이수시간|당일수업시수|수업시수|수업일수|질병결석|미인정결석|기타결석|질병지각|미인정지각|기타지각|지각합계|질병조퇴|미인정조퇴|기타조퇴|조퇴합계|결과|결과합계|출결집계요약|구분|등급\(위\)|수상연월일|수여기관|수여기관\/이수시간|수상명|수상명\/영역|과목또는영역|조치결정일자)$/.test(h)) {
+      // 메타데이터/숫자 열은 검사 제외(메타) 처리 (1학년 과세특의 '자유학기', '학교자율시간' 및 교과담임 양식의 '학년도', '반/번호', '학생개인번호' 포함)
+      if (/^(학년도|학년|반|학반|번호|출석번호|출번|반\/번호|반-번호|반·번호|학급\/번호|학반\/번호|반번호|학번|학생개인번호|개인번호|성명|학생성명|학생명|학생이름|이름|성별|남녀|주민등록번호|이력학년|이력반|이력번호|과목|과목명|교과|교과명|영역|동아리|동아리명|부서|부서명|학기|학기구분|자유학기|자유학기여부|학교자율시간|학교자율시간여부|자율시간|자유학기\/자율시간|강의실|비고|성취도|원점수|과목평균|수강자수|표준편차|이수여부|이수단위|선택|일자|일자또는기간|기간|일시|장소|주관기관|장소또는주관기관명|시간|봉사시간|시간누계|이수시간|당일수업시수|수업시수|수업일수|질병결석|미인정결석|기타결석|질병지각|미인정지각|기타지각|지각합계|질병조퇴|미인정조퇴|기타조퇴|조퇴합계|결과|결과합계|출결집계요약|구분|등급\(위\)|수상연월일|수여기관|수여기관\/이수시간|수상명|수상명\/영역|과목또는영역|조치결정일자)$/.test(h)) {
         return "IGNORE";
       }
 
@@ -5415,16 +5491,18 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const findCol = (regex) => hdr.findIndex(h => regex.test(String(h || "").replace(/\s+/g, "")));
         const colGrade = findCol(/^(학년)$/);
         const colClass = findCol(/^(반|학반)$/);
-        const colNum   = findCol(/^(번호)$/);
-        const colName  = findCol(/^(성명|학생성명|이름)$/);
+        const colNum   = findCol(/^(번호|출석번호|출번)$/);
+        const colClsNum = findCol(/^(반\/번호|반-번호|반·번호|학급\/번호|학반\/번호|반번호)$/);
+        const colName  = findCol(/^(성명|학생성명|학생명|학생이름|이름)$/);
         const colSex   = findCol(/^(성별|남녀)$/);
 
         for (let r = sheet.headerRowIdx + 1; r < sheet.rawRows.length; r++) {
           const row = sheet.rawRows[r] || [];
-          const numStr = colNum >= 0 ? String(row[colNum] || "").trim() : "";
+          const cnParsed = colClsNum >= 0 ? parseClassSlashNum(row[colClsNum], true) : null;
+          const numStr = colNum >= 0 ? String(row[colNum] || "").trim() : (cnParsed ? cnParsed.num : "");
           const nmStr  = colName >= 0 ? String(row[colName] || "").trim() : "";
           const grStr  = colGrade >= 0 ? String(row[colGrade] || "").trim() : "";
-          const clStr  = colClass >= 0 ? String(row[colClass] || "").trim() : "";
+          const clStr  = colClass >= 0 ? String(row[colClass] || "").trim() : (cnParsed ? cnParsed.cls : "");
           const sxRaw  = colSex >= 0 ? String(row[colSex] || "").trim() : "";
           const sxStr  = /^(남|남자|남학생|M)$/i.test(sxRaw) ? "남" : (/^(여|여자|여학생|F)$/i.test(sxRaw) ? "여" : "");
           if (nmStr && nmStr.length >= 2 && nmStr.length <= 6 && /^[가-힣]+$/.test(nmStr)) {
@@ -5448,9 +5526,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
         const colGrade = findCol(/^(학년)$/);
         const colClass = findCol(/^(반|학반)$/);
-        const colNum   = findCol(/^(번호)$/);
-        const colName  = findCol(/^(성명|학생성명|이름)$/);
-        const colSubj  = findCol(/^(과목|과목명|교과|교과명|영역|수상명\/영역|과목또는영역)$/);
+        const colNum   = findCol(/^(번호|출석번호|출번)$/);
+        const colClsNum = findCol(/^(반\/번호|반-번호|반·번호|학급\/번호|학반\/번호|반번호)$/);
+        const colHakbun = findCol(/^(학번)$/);
+        const colName  = findCol(/^(성명|학생성명|학생명|학생이름|이름)$/);
+        const colSubj  = findCol(/^(과목|과목명|교과|교과명|영역|동아리|동아리명|부서|부서명|수상명\/영역|과목또는영역)$/);
         const colSem   = findCol(/^(학기구분|학기)$/);
         const colFreeFlag = findCol(/^(자유학기|자유학기여부)$/);
         const colAutoFlag = findCol(/^(학교자율시간|학교자율시간여부|자율시간)$/);
@@ -5493,9 +5573,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           const row = sheet.rawRows[r] || [];
           if (row.every(c => !String(c || "").trim())) continue;
 
-          const rawGrade = colGrade >= 0 ? String(row[colGrade] ?? "").trim() : "";
-          const rawCls   = colClass >= 0 ? String(row[colClass] ?? "").trim() : "";
-          const num      = colNum >= 0   ? String(row[colNum] ?? "").trim()   : "";
+          const cnParsed = colClsNum >= 0 ? parseClassSlashNum(row[colClsNum], true) : null;
+          const hbMatch  = colHakbun >= 0 ? String(row[colHakbun] ?? "").trim().match(/^(\d)(\d{2})(\d{2})$/) : null;
+          const rawGrade = colGrade >= 0 ? String(row[colGrade] ?? "").trim() : (hbMatch ? hbMatch[1] : "");
+          const rawCls   = colClass >= 0 ? String(row[colClass] ?? "").trim() : (cnParsed ? cnParsed.cls : (hbMatch ? String(parseInt(hbMatch[2], 10)) : ""));
+          const num      = colNum >= 0   ? String(row[colNum] ?? "").trim()   : (cnParsed ? cnParsed.num : (hbMatch ? String(parseInt(hbMatch[3], 10)) : ""));
           const sName    = colName >= 0  ? String(row[colName] ?? "").trim()  : "";
           const rawSubj  = colSubj >= 0  ? String(row[colSubj] ?? "").trim()  : "";
           const rawSem   = colSem >= 0   ? String(row[colSem] ?? "").trim()   : "";
@@ -6909,8 +6991,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       for (const file of fileList) {
         labelNames.push(file.name);
         if (file.name.toLowerCase().endsWith(".csv")) {
-          const text = await file.text();
-          const rows = text.split(/\r?\n/).filter(Boolean).map(line => line.split(","));
+          const text = decodeTextBufferSmart(await file.arrayBuffer());
+          const rows = parseDelimitedRows(text, ",");
           combinedSheets.push({ name: file.name.replace(/\.csv$/i, ""), rawRows: rows });
         } else {
           const buf = await file.arrayBuffer();
@@ -7019,17 +7101,23 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       source: "none",   // "paste" | "file" | "none"
       fileLabel: "",
       fileSheets: [],   // [{ name, rawRows }]
-      records: [],
+      allRecords: [],   // 공란 학생 포함 전체 추출 레코드
+      records: [],      // 현재 화면·엑셀 내보내기 대상 레코드 (공란 필터 반영)
       notes: [],
+      totalSheetCount: 0,
+      includeBlank: true,
       sevFilter: "ALL",
       timer: null
     };
 
     const BULK_HDR_RX = {
+      year: /^(학년도)$/,
       grade: /^(학년)$/,
       cls: /^(반|학반)$/,
       num: /^(번호|출석번호|출번)$/,
+      clsNum: /^(반\/번호|반-번호|반·번호|학급\/번호|학반\/번호|반번호)$/,
       hakbun: /^(학번)$/,
+      pid: /^(학생개인번호|개인번호)$/,
       name: /^(성명|이름|학생명|학생성명|학생이름)$/,
       subj: /^(과목|과목명|교과|교과명|과목또는영역|동아리|동아리명|부서|부서명)$/,
       sem: /^(학기|학기구분)$/,
@@ -7048,46 +7136,38 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (!isBulk) runDirectValidation();
     }
 
-    // 엑셀 복사 데이터(탭 구분) 파서: 셀 내부 줄바꿈이 있으면 엑셀이 "..."로 감싸므로 인용 필드를 복원
+    // 엑셀 복사 데이터(탭 구분 우선, CSV 헤더 붙여넣기 시 쉼표 구분 자동 인식) 파서
     function parseBulkClipboardText(raw) {
-      const text = String(raw || "").replace(/\r\n?/g, "\n");
-      const rows = [];
-      let row = [], cell = "", i = 0;
-      while (i < text.length) {
-        const ch = text[i];
-        if (ch === '"' && cell === "") {
-          let j = i + 1, buf = "", closed = false;
-          while (j < text.length) {
-            if (text[j] === '"') {
-              if (text[j + 1] === '"') { buf += '"'; j += 2; continue; }
-              closed = true;
-              break;
-            }
-            buf += text[j];
-            j++;
-          }
-          const nextCh = text[j + 1];
-          if (closed && (nextCh === undefined || nextCh === "\t" || nextCh === "\n")) {
-            cell = buf;
-            i = j + 1;
-            continue;
+      const text = String(raw || "");
+      if (!text.includes("\t")) {
+        const firstLine = (text.replace(/^\uFEFF/, "").split(/\r?\n/).find(l => l.trim()) || "");
+        if (firstLine.includes(",")) {
+          const candCells = parseDelimitedRows(firstLine, ",")[0] || [];
+          const norm = (s) => String(s || "").replace(/\s+/g, "");
+          const idKeys = Object.keys(BULK_HDR_RX);
+          const hdrHits = candCells.filter(c => {
+            const n = norm(c);
+            return idKeys.some(k => BULK_HDR_RX[k].test(n)) || (n.length <= 30 && BULK_TEXT_HDR_RX.test(n));
+          }).length;
+          if (candCells.length >= 2 && hdrHits >= 2) {
+            return parseDelimitedRows(text, ",");
           }
         }
-        if (ch === "\t") { row.push(cell); cell = ""; }
-        else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
-        else cell += ch;
-        i++;
       }
-      if (cell !== "" || row.length > 0) { row.push(cell); rows.push(row); }
-      return rows.map(r => r.map(c => String(c ?? ""))).filter(r => r.some(c => c.trim()));
+      return parseDelimitedRows(text, "\t");
     }
 
     function bulkIsPersonName(v) {
       const s = String(v || "").trim();
-      return /^[가-힣]{2,5}$/.test(s) && !MIDDLE_SCHOOL_KNOWN_SUBJECT_RX.test(s) && !/(학기|활동|학년|과목|교과|성명|이름)$/.test(s);
+      if (!s) return false;
+      if (/^[가-힣]{2,5}$/.test(s) && !MIDDLE_SCHOOL_KNOWN_SUBJECT_RX.test(s) && !/(학기|활동|학년|과목|교과|성명|이름)$/.test(s)) return true;
+      // 다문화·외국 국적 학생 영문 성명 (예: 'LI MUYAO', 'LI ZHIYUAN', 'QUANROUNA')
+      if (/^[A-Z]{2,}(?:\s+[A-Z]{2,})+$/.test(s) && s.length <= 28) return true;
+      if (/^[A-Z]{6,22}$/.test(s) && !/^(PAPS|UNESCO|UNICEF|CODING|PYTHON|ENGLISH|SCIENCE|SUBJECT|STUDENT)$/.test(s)) return true;
+      return false;
     }
 
-    // 붙여넣기/시트 2차원 배열 → 학생별 검증 레코드 (머리글 유무·열 순서 무관 자동 인식)
+    // 붙여넣기/시트 2차원 배열 → 학생별 검증 레코드 (머리글 유무·열 순서·'반/번호'·'학생개인번호' 무관 자동 인식)
     function extractBulkRecordsFromRows(rawRows, sheetName, baseRole) {
       const rows = (rawRows || []).map(r => (r || []).map(c => String(c ?? "")));
       const info = { headerFound: false, cols: [], textHeaders: [], skipped: 0 };
@@ -7125,13 +7205,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           avgLen: vals.reduce((a, v) => a + v.length, 0) / n,
           nameR: vals.filter(bulkIsPersonName).length / n,
           numR: vals.filter(v => /^\d{1,2}$/.test(v)).length / n,
+          clsNumR: vals.filter(v => Boolean(parseClassSlashNum(v, false))).length / n,
           subjR: vals.filter(v => MIDDLE_SCHOOL_KNOWN_SUBJECT_RX.test(v.replace(/\s*\(.*\)\s*$/, ""))).length / n,
-          hakbunR: vals.filter(v => /^\d{5}$/.test(v)).length / n
+          hakbunR: vals.filter(v => /^\d{5}$/.test(v)).length / n,
+          pidR: vals.filter(v => /^\d{8,12}$/.test(v)).length / n,
+          yearR: vals.filter(v => /^20\d{2}$/.test(v)).length / n
         });
       }
 
       // 2) 머리글 기반 열 지정
-      const col = { grade: -1, cls: -1, num: -1, hakbun: -1, name: -1, subj: -1, sem: -1, free: -1, auto: -1 };
+      const col = { year: -1, grade: -1, cls: -1, num: -1, clsNum: -1, hakbun: -1, pid: -1, name: -1, subj: -1, sem: -1, free: -1, auto: -1 };
       hdr.forEach((h, c) => {
         const k = matchId(h);
         if (k && col[k] < 0) col[k] = c;
@@ -7145,10 +7228,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
       // 3) 머리글이 없거나 부족하면 값 패턴으로 추론
       const used = () => new Set([...Object.values(col).filter(v => v >= 0), ...textCols]);
+      if (!info.headerFound) {
+        for (let c = 0; c < ncol; c++) {
+          if (!used().has(c) && stats[c].filled >= 2 && stats[c].pidR >= 0.8) { col.pid = c; break; }
+        }
+        for (let c = 0; c < ncol; c++) {
+          if (!used().has(c) && stats[c].filled >= 2 && stats[c].yearR >= 0.9) { col.year = c; break; }
+        }
+      }
       if (textCols.length === 0) {
         let best = -1, bestLen = 0;
         for (let c = 0; c < ncol; c++) {
           if (used().has(c)) continue;
+          if (stats[c].pidR >= 0.8 || stats[c].yearR >= 0.9 || stats[c].clsNumR >= 0.8) continue;
           if (stats[c].avgLen > bestLen) { bestLen = stats[c].avgLen; best = c; }
         }
         if (best >= 0 && (bestLen >= 8 || ncol === 1)) textCols = [best];
@@ -7165,23 +7257,31 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         for (let c = 0; c < ncol; c++) if (!used().has(c) && stats[c].nameR >= bestR) { bestR = stats[c].nameR; best = c; }
         if (best >= 0) col.name = best;
       }
-      if (col.hakbun < 0 && col.num < 0) {
+      if (col.clsNum < 0 && col.num < 0) {
+        for (let c = 0; c < ncol; c++) if (!used().has(c) && stats[c].filled >= 1 && stats[c].clsNumR >= 0.8) { col.clsNum = c; break; }
+      }
+      if (col.hakbun < 0 && col.num < 0 && col.clsNum < 0) {
         for (let c = 0; c < ncol; c++) if (!used().has(c) && stats[c].hakbunR >= 0.8) { col.hakbun = c; break; }
       }
-      if (!info.headerFound || (col.num < 0 && col.hakbun < 0)) {
+      if (!info.headerFound || (col.num < 0 && col.hakbun < 0 && col.clsNum < 0)) {
         const limit = col.name >= 0 ? col.name : textCols[0];
         const numCols = [];
         for (let c = 0; c < limit; c++) if (!used().has(c) && stats[c].numR >= 0.8) numCols.push(c);
-        if (numCols.length > 0 && col.num < 0) col.num = numCols.pop();
-        if (numCols.length > 0 && col.cls < 0) col.cls = numCols.pop();
-        if (numCols.length > 0 && col.grade < 0) col.grade = numCols.pop();
+        if (col.clsNum >= 0) {
+          if (numCols.length > 0 && col.grade < 0) col.grade = numCols.pop();
+          if (numCols.length > 0 && col.sem < 0) col.sem = numCols.pop();
+        } else if (col.hakbun < 0) {
+          if (numCols.length > 0 && col.num < 0) col.num = numCols.pop();
+          if (numCols.length > 0 && col.cls < 0) col.cls = numCols.pop();
+          if (numCols.length > 0 && col.grade < 0) col.grade = numCols.pop();
+        }
       }
       // 학생 식별 열이 전혀 없고 본문도 짧으면(표지·안내 시트 등) 세특 데이터로 보지 않음
       const maxTextAvg = Math.max(...textCols.map(c => (stats[c] ? stats[c].avgLen : 0)));
-      if (col.name < 0 && col.num < 0 && col.hakbun < 0 && maxTextAvg < 15) return { records: [], info };
+      if (col.name < 0 && col.num < 0 && col.clsNum < 0 && col.hakbun < 0 && maxTextAvg < 15) return { records: [], info };
 
       const colLabel = (c, fallback) => (hdr[c] && String(hdr[c]).trim()) || fallback;
-      [["grade", "학년"], ["cls", "반"], ["num", "번호"], ["hakbun", "학번"], ["name", "성명"], ["subj", "과목"]].forEach(([k, lbl]) => {
+      [["year", "학년도"], ["sem", "학기"], ["grade", "학년"], ["cls", "반"], ["num", "번호"], ["clsNum", "반/번호"], ["hakbun", "학번"], ["pid", "개인번호"], ["name", "성명"], ["subj", "과목"]].forEach(([k, lbl]) => {
         if (col[k] >= 0) info.cols.push({ idx: col[k], label: lbl, main: false });
       });
       textCols.forEach(c => {
@@ -7191,7 +7291,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       });
       info.cols.sort((a, b) => a.idx - b.idx);
 
-      // 4) 레코드 생성 (나이스 병합셀 대비 학년·반·과목·학기 이어받기)
+      // 4) 레코드 생성 (나이스 병합셀 및 '반/번호' 결합 표기 완벽 지원)
       const records = [];
       let carry = { grade: "", cls: "", subj: "", sem: "", free: "", auto: "" };
       const cellAt = (row, c) => c >= 0 ? String(row[c] ?? "").trim() : "";
@@ -7201,13 +7301,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const rawFree = cellAt(row, col.free), rawAuto = cellAt(row, col.auto);
         let num = cellAt(row, col.num);
         const name = cellAt(row, col.name);
+        const cn = col.clsNum >= 0 ? parseClassSlashNum(cellAt(row, col.clsNum), info.headerFound) : null;
         if (rawGrade) carry.grade = rawGrade;
         if (rawCls) carry.cls = rawCls;
+        else if (cn && cn.cls) carry.cls = cn.cls;
         if (rawSubj) { if (rawSubj !== carry.subj) { carry.free = ""; carry.auto = ""; } carry.subj = rawSubj; }
         if (rawSem) carry.sem = rawSem;
         if (rawFree) carry.free = rawFree;
         if (rawAuto) carry.auto = rawAuto;
-        let grade = carry.grade, cls = carry.cls;
+        let grade = carry.grade, cls = rawCls || (cn ? cn.cls : carry.cls);
+        if (!num && cn) num = cn.num;
         const hb = cellAt(row, col.hakbun).match(/^(\d)(\d{2})(\d{2})$/);
         if (hb) {
           grade = grade || hb[1];
@@ -7315,6 +7418,49 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       BULK_STATE.timer = setTimeout(runBulkValidationNow, 300);
     }
 
+    function updateBulkParseInfoBanner() {
+      const infoEl = document.getElementById("bulkParseInfo");
+      const allRecs = BULK_STATE.allRecords || [];
+      const notes = BULK_STATE.notes || [];
+      if (!infoEl || allRecs.length === 0 || notes.length === 0) return;
+
+      const writtenCount = allRecs.filter(r => r.text.trim().length > 0).length;
+      const blankCount = allRecs.length - writtenCount;
+      const totalStudents = new Set(allRecs.map(r => r.selfKey)).size;
+      const activeRecs = BULK_STATE.records || [];
+      const subjects = Array.from(new Set(allRecs.map(r => r.subject).filter(Boolean)));
+      const first = notes[0].info;
+      const colsHtml = first.cols.map(c => `<span class="bulk-col-tag ${c.main ? "main" : ""}">${escHtml(c.label)}</span>`).join("");
+      const sheetNote = BULK_STATE.totalSheetCount > 1 ? ` · 시트 ${BULK_STATE.totalSheetCount}개 중 ${notes.length}개 인식` : "";
+
+      let countSummaryHtml = `<strong>학생 ${totalStudents.toLocaleString()}명 · 검증 ${activeRecs.length.toLocaleString()}건</strong>`;
+      if (writtenCount === 0 && blankCount > 0) {
+        countSummaryHtml = `<strong>명렬 ${totalStudents.toLocaleString()}명 인식 · 작성된 세특 0건 (전체 미입력 공란 ${blankCount.toLocaleString()}명)</strong> — 엑셀에서 저장(Ctrl+S) 후 불러왔는지 확인해 주세요`;
+      } else if (blankCount > 0 && !BULK_STATE.includeBlank) {
+        countSummaryHtml = `<strong>명렬 ${totalStudents.toLocaleString()}명 중 작성된 세특 ${writtenCount.toLocaleString()}건 검증</strong> <span style="color:var(--text-muted);">(미입력 공란 ${blankCount.toLocaleString()}명 숨김 — 우측 '미입력 공란 포함' 체크 시 표시)</span>`;
+      } else if (blankCount > 0 && BULK_STATE.includeBlank) {
+        countSummaryHtml = `<strong>학생 ${totalStudents.toLocaleString()}명 · 검증 ${activeRecs.length.toLocaleString()}건</strong> <span style="color:var(--text-muted);">(작성 ${writtenCount.toLocaleString()}건 · 미입력 공란 ${blankCount.toLocaleString()}명 포함)</span>`;
+      }
+
+      infoEl.className = "bulk-parse-info";
+      infoEl.innerHTML = `
+        ${countSummaryHtml}${sheetNote}
+        · 열 구성 ${colsHtml}${first.headerFound ? "" : ` <span style="color:var(--text-muted);">(머리글 없음 → 값 패턴으로 자동 추론)</span>`}
+        ${subjects.length ? `<br>과목·영역: ${escHtml(subjects.slice(0, 12).join(", "))}${subjects.length > 12 ? ` 외 ${subjects.length - 12}개` : ""}` : ""}
+      `;
+    }
+
+    function toggleBulkIncludeBlank(checked) {
+      BULK_STATE.includeBlank = Boolean(checked);
+      const allRecs = BULK_STATE.allRecords || [];
+      BULK_STATE.records = BULK_STATE.includeBlank
+        ? allRecs
+        : allRecs.filter(r => r.text.trim().length > 0);
+      BULK_STATE.sevFilter = "ALL";
+      updateBulkParseInfoBanner();
+      renderBulkResults();
+    }
+
     function runBulkValidationNow() {
       clearTimeout(BULK_STATE.timer);
       const baseRole = document.getElementById("bulkCategory").value || "SUBJECT";
@@ -7328,8 +7474,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
       const infoEl = document.getElementById("bulkParseInfo");
       if (sheets.length === 0) {
+        BULK_STATE.allRecords = [];
         BULK_STATE.records = [];
         BULK_STATE.notes = [];
+        BULK_STATE.totalSheetCount = 0;
         infoEl.className = "bulk-parse-info";
         infoEl.innerHTML = "붙여넣기 또는 파일을 불러오면 인식된 열 구성과 학생 수가 여기에 표시됩니다.";
         renderBulkResults();
@@ -7346,28 +7494,28 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
       }
       validateBulkRecords(allRecs);
-      BULK_STATE.records = allRecs;
+      BULK_STATE.allRecords = allRecs;
       BULK_STATE.notes = notes;
+      BULK_STATE.totalSheetCount = sheets.length;
       BULK_STATE.sevFilter = "ALL";
 
       if (allRecs.length === 0) {
+        BULK_STATE.records = [];
         infoEl.className = "bulk-parse-info is-error";
         infoEl.innerHTML = `세특(본문) 열을 찾지 못했습니다. 머리글에 '세부능력 및 특기사항'·'세특'·'특기사항'이 있거나, 긴 문장이 들어 있는 열이 포함되도록 다시 복사해 주세요.`;
         renderBulkResults();
         return;
       }
 
-      const students = new Set(allRecs.map(r => r.selfKey)).size;
-      const subjects = Array.from(new Set(allRecs.map(r => r.subject).filter(Boolean)));
-      const first = notes[0].info;
-      const colsHtml = first.cols.map(c => `<span class="bulk-col-tag ${c.main ? "main" : ""}">${escHtml(c.label)}</span>`).join("");
-      const sheetNote = sheets.length > 1 ? ` · 시트 ${sheets.length}개 중 ${notes.length}개 인식` : "";
-      infoEl.className = "bulk-parse-info";
-      infoEl.innerHTML = `
-        <strong>학생 ${students.toLocaleString()}명 · 검증 ${allRecs.length.toLocaleString()}건</strong>${sheetNote}
-        · 열 구성 ${colsHtml}${first.headerFound ? "" : ` <span style="color:var(--text-muted);">(머리글 없음 → 값 패턴으로 자동 추론)</span>`}
-        ${subjects.length ? `<br>과목·영역: ${escHtml(subjects.slice(0, 12).join(", "))}${subjects.length > 12 ? ` 외 ${subjects.length - 12}개` : ""}` : ""}
-      `;
+      // 작성 중인 양식(미입력 공란 학생이 작성 학생보다 많은 경우)은 작성된 세특만 먼저 깔끔하게 보여주고 1클릭 토글로 전환 가능하게 처리
+      const writtenCount = allRecs.filter(r => r.text.trim().length > 0).length;
+      const blankCount = allRecs.length - writtenCount;
+      BULK_STATE.includeBlank = !(writtenCount > 0 && blankCount > writtenCount);
+      BULK_STATE.records = BULK_STATE.includeBlank
+        ? allRecs
+        : allRecs.filter(r => r.text.trim().length > 0);
+
+      updateBulkParseInfoBanner();
       renderBulkResults();
     }
 
@@ -7384,10 +7532,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     function renderBulkResults() {
       const box = document.getElementById("bulkResultBox");
       const recs = BULK_STATE.records;
+      const allRecs = BULK_STATE.allRecords || [];
       if (!recs || recs.length === 0) {
         box.innerHTML = "";
         return;
       }
+      const blankTotal = allRecs.filter(r => !r.text.trim()).length;
       const cnt = getBulkSeverityCounts(recs);
       const kpi = (key, cls, dotCls, label, sub) => `
         <div class="kpi-card ${cls} ${BULK_STATE.sevFilter === key ? "active-filter" : ""}" id="bulkKpi_${key}" onclick="setBulkSevFilter('${key}')">
@@ -7396,13 +7546,20 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           <div class="kpi-sub">${sub}</div>
         </div>`;
       const issueRecs = recs.length - cnt.OK;
+      const blankToggleHtml = (blankTotal > 0 && blankTotal < allRecs.length) ? `
+        <label class="grp-opt-label" style="font-size:12.5px; color:var(--text-secondary); padding:4px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt);">
+          <input type="checkbox" id="bulkIncludeBlankChk" ${BULK_STATE.includeBlank ? "checked" : ""} onchange="toggleBulkIncludeBlank(this.checked)">
+          <span>미입력 공란 포함 (${blankTotal.toLocaleString()}명)</span>
+        </label>
+      ` : "";
       box.innerHTML = `
         <div class="bulk-result-head">
           <div>
             <div class="bulk-result-title">일괄 검증 결과</div>
-            <div class="bulk-result-sub">점검 필요 ${issueRecs.toLocaleString()}건 / 전체 ${recs.length.toLocaleString()}건 · 웹은 간략 요약 표시, 상세 사유·수정 가이드는 엑셀 다운로드 시 포함</div>
+            <div class="bulk-result-sub">점검 필요 ${issueRecs.toLocaleString()}건 / 검증 대상 ${recs.length.toLocaleString()}건 · 웹은 간략 요약 표시, 상세 사유·수정 가이드는 엑셀 다운로드 시 포함</div>
           </div>
           <div class="bulk-actions">
+            ${blankToggleHtml}
             <div class="search-box">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input type="text" id="bulkSearchInput" class="search-input" style="min-width:190px;" placeholder="학생명·과목·키워드 검색" oninput="renderBulkTable()">
@@ -7529,14 +7686,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         names.push(file.name);
         try {
           if (/\.csv$/i.test(file.name)) {
-            const text = await file.text();
-            let rows;
-            if (typeof XLSX !== "undefined") {
-              const wb = XLSX.read(text, { type: "string" });
-              rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", blankrows: false }).map(r => r.map(c => String(c ?? "")));
-            } else {
-              rows = text.split(/\r?\n/).map(l => l.split(","));
-            }
+            const rawBuf = file.arrayBuffer ? await file.arrayBuffer() : new TextEncoder().encode(await file.text()).buffer;
+            const text = decodeTextBufferSmart(rawBuf);
+            const rows = parseDelimitedRows(text, ",");
             sheets.push({ name: file.name.replace(/\.csv$/i, ""), rawRows: rows });
           } else {
             const buf = await file.arrayBuffer();
@@ -7576,6 +7728,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       BULK_STATE.source = "none";
       BULK_STATE.fileSheets = [];
       BULK_STATE.fileLabel = "";
+      BULK_STATE.allRecords = [];
+      BULK_STATE.records = [];
       document.getElementById("bulkTextarea").value = "";
       const chip = document.getElementById("bulkFileChip");
       chip.style.display = "none";
