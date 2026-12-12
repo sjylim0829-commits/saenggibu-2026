@@ -439,6 +439,80 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       margin-top: 2px;
       flex-shrink: 0;
     }
+    .neis-items-wrap {
+      padding: 11px 16px 14px;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface);
+    }
+    .neis-items-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .neis-items-head-title {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .neis-items-legend {
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+    .neis-items-legend .cur-tag {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .neis-items-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px 8px;
+    }
+    @media (max-width: 960px) {
+      .neis-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .neis-items-grid { grid-template-columns: 1fr; }
+    }
+    .neis-item-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-alt);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+      min-width: 0;
+    }
+    .neis-item-pill.is-current {
+      background: var(--accent-soft);
+      border-color: #d2e0f7;
+      color: var(--text);
+    }
+    .neis-item-idx {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .neis-item-pill.is-current .neis-item-idx {
+      color: var(--accent);
+    }
+    .neis-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .neis-item-name .cur-mark {
+      color: var(--accent);
+      font-weight: 700;
+    }
 
     /* 파일 드래그 앤 드롭 존 (파일 로드 후 자동 숨김) */
     .upload-zone {
@@ -1693,7 +1767,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         기준 설정 · <span id="hdrSchoolName">영서중학교</span>
       </button>
-      <button class="btn btn-primary btn-sm" onclick="document.getElementById('xlsxFileInput').click()" title="나이스 학생부 항목별 조회 › (현재학년) 탭에서 내려받은 XLSX/XLS data 파일을 엽니다">
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('xlsxFileInput').click()" title="나이스 학생부 항목별 조회 12개 항목(출결·봉사·창체·세특·자유학기·독서·행특은 (현재학년) 항목)에서 내려받은 XLSX/XLS data 파일을 엽니다">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         XLSX/XLS data 열기
       </button>
@@ -1741,28 +1815,48 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               <span class="neis-arrow">›</span>
               <span class="neis-step-chip">학생부 항목별 조회</span>
               <span class="neis-arrow">›</span>
-              <span class="neis-step-chip highlight">(현재학년) 탭 선택</span>
+              <span class="neis-step-chip highlight">12개 항목 (7개는 (현재학년) 선택)</span>
               <span class="neis-arrow">›</span>
-              <span class="neis-step-chip highlight">항목별 XLSX/XLS data 다운로드</span>
+              <span class="neis-step-chip highlight">XLSX/XLS data 다운로드</span>
             </div>
           </div>
           <span class="neis-toggle-hint">
-            절차 보기
+            12개 항목 보기
             <svg class="ico ico-sm neis-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
           </span>
         </summary>
         <div class="neis-guide-steps">
           <div class="neis-guide-step-box">
             <span class="neis-step-num">01</span>
-            <div><strong>(현재학년) 탭 선택 및 조회</strong><br>나이스 [학급담임 › 학교생활기록부 › 학생부 항목별 조회]에서 상단 <strong>(현재학년)</strong> 탭을 선택한 뒤 항목(01~12번)을 조회합니다.</div>
+            <div><strong>항목 선택 및 조회 (일부 항목은 (현재학년))</strong><br>나이스 [학급담임 › 학교생활기록부 › 학생부 항목별 조회]에서 아래 <strong>12개 항목</strong>을 조회합니다. 출결·봉사·창체·세특·자유학기·독서·행특(7개)은 반드시 <strong>(현재학년)</strong> 표기가 붙은 항목을 선택하세요.</div>
           </div>
           <div class="neis-guide-step-box">
             <span class="neis-step-num">02</span>
-            <div><strong>항목별 XLSX/XLS data 저장</strong><br>조회 화면 상단 저장 아이콘을 눌러 <strong>[XLSX data]</strong>(또는 <strong>[XLS data]</strong>) 형식으로 내려받습니다. 파일명 편집은 필요 없습니다.</div>
+            <div><strong>항목별 XLSX/XLS data 저장</strong><br>각 항목 조회 화면 상단 저장 아이콘을 눌러 <strong>[XLSX data]</strong>(또는 <strong>[XLS data]</strong>) 형식으로 내려받습니다. 파일명 편집은 필요 없습니다.</div>
           </div>
           <div class="neis-guide-step-box">
             <span class="neis-step-num">03</span>
-            <div><strong>다중 파일 일괄 검증</strong><br><strong>(현재학년)</strong> 탭에서 내려받은 파일(1~12개)을 한꺼번에 끌어다 놓거나 다중 선택하면 학급 전체 통합 교차검증이 즉시 완료됩니다.</div>
+            <div><strong>다중 파일 일괄 검증</strong><br>내려받은 파일(1~12개)을 한꺼번에 끌어다 놓거나 다중 선택하면 학급 전체 통합 교차검증이 즉시 완료됩니다.</div>
+          </div>
+        </div>
+        <div class="neis-items-wrap">
+          <div class="neis-items-head">
+            <span class="neis-items-head-title">나이스 다운로드 대상 12개 항목 (순서)</span>
+            <span class="neis-items-legend">파란색 표시 7개 항목은 반드시 <span class="cur-tag">(현재학년)</span> 표기가 붙은 항목으로 저장</span>
+          </div>
+          <div class="neis-items-grid">
+            <div class="neis-item-pill"><span class="neis-item-idx">01</span><span class="neis-item-name">학년반이력</span></div>
+            <div class="neis-item-pill"><span class="neis-item-idx">02</span><span class="neis-item-name">인적사항</span></div>
+            <div class="neis-item-pill"><span class="neis-item-idx">03</span><span class="neis-item-name">학적사항</span></div>
+            <div class="neis-item-pill is-current"><span class="neis-item-idx">04</span><span class="neis-item-name">출결상황<span class="cur-mark">(현재학년)</span></span></div>
+            <div class="neis-item-pill"><span class="neis-item-idx">05</span><span class="neis-item-name">수상경력</span></div>
+            <div class="neis-item-pill"><span class="neis-item-idx">06</span><span class="neis-item-name">학교폭력조치상황관리</span></div>
+            <div class="neis-item-pill is-current"><span class="neis-item-idx">07</span><span class="neis-item-name">봉사활동상황<span class="cur-mark">(현재학년)</span></span></div>
+            <div class="neis-item-pill is-current"><span class="neis-item-idx">08</span><span class="neis-item-name">창의적체험활동<span class="cur-mark">(현재학년)</span></span></div>
+            <div class="neis-item-pill is-current"><span class="neis-item-idx">09</span><span class="neis-item-name">세부능력및특기사항<span class="cur-mark">(현재학년)</span></span></div>
+            <div class="neis-item-pill is-current"><span class="neis-item-idx">10</span><span class="neis-item-name">자유학기활동<span class="cur-mark">(현재학년)</span></span></div>
+            <div class="neis-item-pill is-current"><span class="neis-item-idx">11</span><span class="neis-item-name">독서활동상황<span class="cur-mark">(현재학년)</span></span></div>
+            <div class="neis-item-pill is-current"><span class="neis-item-idx">12</span><span class="neis-item-name">행동특성및종합의견<span class="cur-mark">(현재학년)</span></span></div>
           </div>
         </div>
       </details>
@@ -1775,14 +1869,14 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         <div class="upload-icon-wrap" aria-hidden="true">
           <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
-        <h2 class="upload-title" id="uploadTitle">나이스 <span class="hl-tab">(현재학년)</span> 탭의 항목별 XLSX / XLS data 파일을 올려주세요</h2>
+        <h2 class="upload-title" id="uploadTitle">나이스 항목별 XLSX / XLS data 파일을 올려주세요</h2>
         <p class="upload-desc" id="uploadDesc">
-          학생부 항목별 조회 화면에서 <strong>(현재학년)</strong> 탭을 선택해 내려받은 엑셀 파일(.xlsx, .xls)을 별도 편집 없이 1~12개 한꺼번에 끌어다 놓거나 선택하세요. <span style="color:var(--text-muted);">(전체학년 탭이 아닌 현재학년 탭에서 저장)</span>
+          학생부 항목별 조회에서 내려받은 1~12개 엑셀 파일(.xlsx, .xls)을 별도 편집 없이 한꺼번에 끌어다 놓거나 선택하세요. 출결·봉사·창체·세특·자유학기·독서·행특(7개)은 반드시 <strong>(현재학년)</strong> 표기가 붙은 항목으로 저장해 올려주세요.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; justify-content:center;">
           <button class="btn btn-primary" onclick="document.getElementById('xlsxFileInput').click()">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            (현재학년) XLSX/XLS data 파일 선택 (다중 선택)
+            XLSX/XLS data 파일 선택 (다중 선택)
           </button>
           <button class="btn btn-secondary" onclick="loadBuiltInSample()">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -1807,7 +1901,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               <span class="workbook-file-name" id="loadedFileName">파일명.xlsx</span>
             </div>
             <div class="workbook-actions">
-              <button class="btn btn-secondary btn-sm" onclick="document.getElementById('xlsxAddFileInput').click()" title="현재 불러온 학급에 (현재학년) 탭에서 내려받은 다른 나이스 항목 엑셀 파일을 추가로 합칩니다">
+              <button class="btn btn-secondary btn-sm" onclick="document.getElementById('xlsxAddFileInput').click()" title="현재 불러온 학급에 다른 나이스 항목(출결·봉사·창체·세특·자유학기·독서·행특은 (현재학년) 항목) 엑셀 파일을 추가로 합칩니다">
                 <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 파일 추가
               </button>
@@ -2151,7 +2245,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             <button class="grp-mode-btn" id="grpTab_BOTH" onclick="setGroupReportMode('BOTH')">과목 + 동아리 통합</button>
           </div>
           <div class="grp-options-row">
-            <label class="grp-opt-label" id="grpOptSubjExtraWrap" title="11번 독서활동상황 중 과목이 지정된 교과독서(국어, 과학 등)와 09번 자유학기 특기사항도 해당 과목에 함께 묶어 출력합니다">
+            <label class="grp-opt-label" id="grpOptSubjExtraWrap" title="11번 독서활동상황(현재학년) 중 과목이 지정된 교과독서(국어, 과학 등)와 10번 자유학기활동(현재학년) 특기사항도 해당 과목에 함께 묶어 출력합니다">
               <input type="checkbox" id="grpOptSubjExtra" checked onchange="onGroupReportOptChange()">
               <span>교과독서(11번)·자유학기 포함</span>
             </label>
@@ -2866,8 +2960,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         return { isNeis: true, type: "CHANGCHE", name: `08_창의적체험활동${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
       }
 
-      // 2. 세부능력 및 특기사항 (10 — 과목별 양식 + 학생별 자유학기 통합 양식 '과목명(자유학기):' 자동 분리 완벽 대응)
-      if (reportTitle.includes("세부능력")) {
+      // 2. 세부능력 및 특기사항 (09 — 과목별 양식 + 학생별 자유학기 통합 양식 '과목명(자유학기):' 자동 분리 완벽 대응)
+      if (reportTitleNorm.includes("세부능력")) {
         const outRows = [["학년", "반", "번호", "성명", "과목", "학기", "자유학기", "학교자율시간", "세부능력 및 특기사항"]];
         const records = [];
         let colSubj = 0, colGrade = 1, colSem = 2, colNum = 3, colName = 4, colFree = -1, colAutoTime = -1, colText = 5;
@@ -3009,11 +3103,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             outRows.push(rec);
           }
         }
-        return { isNeis: true, type: "SEOTEUK", name: `10_과목별세부능력및특기사항${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
+        return { isNeis: true, type: "SEOTEUK", name: `09_세부능력및특기사항${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
       }
 
       // 3. 출결상황 (04)
-      if (reportTitle.includes("출결상황")) {
+      if (reportTitleNorm.includes("출결상황")) {
         const outRows = [["학년", "반", "번호", "성명", "수업일수", "질병결석", "미인정결석", "기타결석", "지각합계", "조퇴합계", "결과합계", "출결집계요약", "출결 특기사항"]];
         for (const r of rawRows) {
           if (isSkipRow(r)) continue;
@@ -3047,7 +3141,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       }
 
       // 4. 봉사활동상황 (07)
-      if (reportTitle.includes("봉사활동")) {
+      if (reportTitleNorm.includes("봉사활동")) {
         const outRows = [["학년", "반", "번호", "성명", "일자 또는 기간", "장소 또는 주관기관명", "활동내용", "시간", "시간누계"]];
         let curNum = "", curName = "", curGrade = gradeDef;
         for (const r of rawRows) {
@@ -3075,7 +3169,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       }
 
       // 5. 수상경력 (05)
-      if (reportTitle.includes("수상경력")) {
+      if (reportTitleNorm.includes("수상경력")) {
         const outRows = [["학년", "반", "번호", "성명", "학기", "구분", "수상명/영역", "등급(위)", "수상연월일", "수여기관", "참가대상/특기사항"]];
         for (const r of rawRows) {
           if (isSkipRow(r)) continue;
@@ -3101,8 +3195,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         return { isNeis: true, type: "AWARD", name: `05_수상경력${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
       }
 
-      // 6. 독서활동 상황 (10)
-      if (reportTitle.includes("독서활동")) {
+      // 6. 독서활동 상황 (11)
+      if (reportTitleNorm.includes("독서활동")) {
         const outRows = [["학년", "반", "번호", "성명", "과목 또는 영역", "학기", "독서활동상황"]];
         let curNum = "", curName = "";
         for (const r of rawRows) {
@@ -3129,8 +3223,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         return { isNeis: true, type: "READING", name: `11_독서활동상황${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
       }
 
-      // 7. 행동특성 및 종합의견 (11)
-      if (reportTitle.includes("행동특성")) {
+      // 7. 행동특성 및 종합의견 (12)
+      if (reportTitleNorm.includes("행동특성")) {
         const outRows = [["학년", "반", "번호", "성명", "행동특성 및 종합의견"]];
         const records = [];
         for (const r of rawRows) {
@@ -3155,7 +3249,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       }
 
       // 8. 인적사항 (02)
-      if (reportTitle.includes("인적사항")) {
+      if (reportTitleNorm.includes("인적사항")) {
         const outRows = [["학년", "반", "번호", "성명", "성별", "주민등록번호", "주소(인적사항 점검)"]];
         for (const r of rawRows) {
           if (isSkipRow(r)) continue;
@@ -3170,7 +3264,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       }
 
       // 9. 학적사항 (03)
-      if (reportTitle.includes("학적사항")) {
+      if (reportTitleNorm.includes("학적사항")) {
         const outRows = [["학년", "반", "번호", "성명", "일자", "학적사항 내용"]];
         let curNum = "", curName = "";
         for (const r of rawRows) {
@@ -3211,11 +3305,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             outRows.push([gradeDef, clsDef, curNum, curName, hG, hC, hN, hT]);
           }
         }
-        return { isNeis: true, type: "HISTORY", name: `01_학년이력${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
+        return { isNeis: true, type: "HISTORY", name: `01_학년반이력${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
       }
 
-      // 09. 자유학기활동상황 (나이스 학생부항목별조회 09번 항목)
-      if (reportTitle.includes("자유학기")) {
+      // 10. 자유학기활동 (나이스 학생부항목별조회 10번 항목)
+      if (reportTitleNorm.includes("자유학기")) {
         const outRows = [["학년", "반", "번호", "성명", "학기", "영역", "이수시간", "자유학기 특기사항"]];
         let colNum = 0, colName = 1, colGrade = 2, colSem = 3, colArea = 4, colHours = 5, colText = 6;
         let curNum = "", curName = "", curGrade = gradeDef, curSem = "", curArea = "", curHours = "";
@@ -3276,11 +3370,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           rec[7] = rec[7].trim();
           outRows.push(rec);
         }
-        return { isNeis: true, type: "FREE_SEM", name: `09_자유학기활동상황${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
+        return { isNeis: true, type: "FREE_SEM", name: `10_자유학기활동${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
       }
 
       // 11. 학교폭력 조치상황 관리 (06)
-      if (reportTitle.includes("학교폭력")) {
+      if (reportTitleNorm.includes("학교폭력")) {
         const outRows = [["학년", "반", "번호", "성명", "조치결정일자", "학교폭력 조치사항"]];
         for (const r of rawRows) {
           if (isSkipRow(r)) continue;
@@ -3295,7 +3389,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             outRows.push([cleanNeisNum(r[2]) || gradeDef, clsDef, vNum, String(r[1] ?? "").trim(), String(r[3] ?? "").trim(), String(r[4] ?? "").trim()]);
           }
         }
-        return { isNeis: true, type: "VIOLENCE", name: `06_학교폭력조치상황${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
+        return { isNeis: true, type: "VIOLENCE", name: `06_학교폭력조치상황관리${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
       }
 
       return {
@@ -6194,7 +6288,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               <!-- 2. 창의적체험활동 진단 -->
               <div class="ov-card">
                 <div class="ov-card-title">
-                  <span><span class="ov-card-num">08·09</span>창의적체험활동 · 자유학기</span>
+                  <span><span class="ov-card-num">08·10</span>창의적체험활동 · 자유학기</span>
                   <span style="display:inline-flex; gap:4px;">
                     ${summary.hasChangcheSheet ? `<button class="btn btn-secondary btn-xs" onclick="openGroupReportModal('CLUB')">동아리별 출력</button>` : ""}
                     ${findSheetIdx("창의적") >= 0 ? `<button class="btn btn-ghost btn-xs" onclick="selectSheetTab(${findSheetIdx("창의적")})">시트 →</button>` : ""}
@@ -6207,13 +6301,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                   ${summary.clubMissingStudents.length > 0 ? `<div class="ov-line-item is-warn"><span class="dot dot-warn"></span><div><strong>동아리 미입력 (${summary.clubMissingStudents.length}명)</strong> ${escHtml(summary.clubMissingStudents.slice(0, 8).join(", "))}${summary.clubMissingStudents.length > 8 ? ` 외 ${summary.clubMissingStudents.length - 8}명` : ""}</div></div>` : ""}
                   ${summary.hopeUnconfirmed.length > 0 ? `<div class="ov-stat-line" style="font-size:12px;"><span>진로 희망 미확정 (${summary.hopeUnconfirmed.length}명): ${escHtml(summary.hopeUnconfirmed.join(", "))}</span></div>` : ""}
                 ` : `<div class="ov-stat-line">창의적체험활동 시트가 업로드되지 않았습니다.</div>`}
-                ${summary.hasFreeSemSheet ? `<div class="ov-stat-line" style="margin-top:2px; border-top:1px dashed var(--border); padding-top:5px; font-size:12px; justify-content:space-between;"><span>자유학기: ${summary.students.filter(s => s.freeSemAreas.length > 0).length > 0 ? `${summary.students.filter(s => s.freeSemAreas.length > 0).length}/${totalStu}명 입력` : "해당 없음(미입력)"}</span>${findSheetIdx("자유학기") >= 0 ? `<button class="btn btn-ghost btn-xs" onclick="selectSheetTab(${findSheetIdx("자유학기")})">09시트 →</button>` : ""}</div>` : ""}
+                ${summary.hasFreeSemSheet ? `<div class="ov-stat-line" style="margin-top:2px; border-top:1px dashed var(--border); padding-top:5px; font-size:12px; justify-content:space-between;"><span>자유학기: ${summary.students.filter(s => s.freeSemAreas.length > 0).length > 0 ? `${summary.students.filter(s => s.freeSemAreas.length > 0).length}/${totalStu}명 입력` : "해당 없음(미입력)"}</span>${findSheetIdx("자유학기") >= 0 ? `<button class="btn btn-ghost btn-xs" onclick="selectSheetTab(${findSheetIdx("자유학기")})">10시트 →</button>` : ""}</div>` : ""}
               </div>
 
               <!-- 3. 과목별 세부능력 및 특기사항 진단 -->
               <div class="ov-card">
                 <div class="ov-card-title">
-                  <span><span class="ov-card-num">10</span>과목별 세부능력 및 특기사항</span>
+                  <span><span class="ov-card-num">09</span>세부능력 및 특기사항</span>
                   <span style="display:inline-flex; gap:4px;">
                     ${summary.hasSeoteukSheet ? `<button class="btn btn-secondary btn-xs" onclick="openGroupReportModal('SUBJECT')">과목별 출력</button>` : ""}
                     ${findSheetIdx("세부능력") >= 0 ? `<button class="btn btn-ghost btn-xs" onclick="selectSheetTab(${findSheetIdx("세부능력")})">시트 →</button>` : ""}
@@ -6289,8 +6383,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                     <th>08.자율·자치</th>
                     <th>08.동아리</th>
                     <th>08.진로희망</th>
-                    <th>09.자유학기</th>
-                    <th style="text-align:left; padding-left:10px;">10.과세특</th>
+                    <th style="text-align:left; padding-left:10px;">09.과세특</th>
+                    <th>10.자유학기</th>
                     <th>11.독서</th>
                     <th>12.행특</th>
                     <th>검출 요약</th>
@@ -6318,11 +6412,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                         <td class="${!summary.hasChangcheSheet ? 'mx-cell-muted' : (!st.hopeText || /탐색\s*중|희망\s*없음/.test(st.hopeText) ? 'mx-cell-warn' : 'mx-cell-ok')}">
                           ${!summary.hasChangcheSheet ? "-" : escHtml(st.hopeText || "미입력")}
                         </td>
-                        <td class="${st.freeSemAreas.length > 0 ? 'mx-cell-ok' : ((summary.hasFreeSemSheet && st.grade === '1') ? 'mx-cell-warn' : 'mx-cell-muted')}">
-                          ${st.freeSemAreas.length > 0 ? `${st.freeSemAreas.length}영역` : ((summary.hasFreeSemSheet && st.grade === '1') ? "미입력" : "-")}
-                        </td>
                         <td class="${!summary.hasSeoteukSheet ? 'mx-cell-muted' : (subjLen === 0 ? 'mx-cell-err' : (subjLen === 1 ? 'mx-cell-warn' : 'mx-cell-ok'))}" style="text-align:left; padding-left:10px;">
                           ${!summary.hasSeoteukSheet ? "-" : (subjLen === 0 ? "0과목 (공란)" : `<strong>${subjLen}과목</strong> <span style="color:var(--text-muted); font-weight:400;">(${escHtml(st.subjects.map(x => x.slice(0, 2)).join(","))})</span>`)}
+                        </td>
+                        <td class="${st.freeSemAreas.length > 0 ? 'mx-cell-ok' : ((summary.hasFreeSemSheet && st.grade === '1') ? 'mx-cell-warn' : 'mx-cell-muted')}">
+                          ${st.freeSemAreas.length > 0 ? `${st.freeSemAreas.length}영역` : ((summary.hasFreeSemSheet && st.grade === '1') ? "미입력" : "-")}
                         </td>
                         <td class="${!summary.hasReadingSheet ? 'mx-cell-muted' : (st.readingFilled ? 'mx-cell-ok' : 'mx-cell-warn')}">${!summary.hasReadingSheet ? "-" : (st.readingFilled ? "입력" : "미입력")}</td>
                         <td class="${!summary.hasBehaviorSheet ? 'mx-cell-muted' : (st.behaviorFilled ? 'mx-cell-ok' : 'mx-cell-warn')}">${!summary.hasBehaviorSheet ? "-" : (st.behaviorFilled ? "입력" : "공란")}</td>
@@ -6887,7 +6981,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const summary = buildClassSummaryData();
         if (summary && summary.students.length >= 5) {
           const matrixRows = [
-            ["학년", "반", "번호", "성명", "02_인적사항(주소)", "04_출결상황", "07_봉사활동(시간/건수)", "08_창체(자율활동)", "08_창체(동아리활동)", "08_진로희망분야", "08_창체(진로특기)", "09_자유학기활동", "10_과세특_입력과목수", "10_과세특_입력과목목록", "11_독서활동", "12_행동특성및종합의견", "심각오류(건)", "주의확인(건)", "문체권고(건)"]
+            ["학년", "반", "번호", "성명", "02_인적사항(주소)", "04_출결상황", "07_봉사활동(시간/건수)", "08_창체(자율활동)", "08_창체(동아리활동)", "08_진로희망분야", "08_창체(진로특기)", "09_과세특_입력과목수", "09_과세특_입력과목목록", "10_자유학기활동", "11_독서활동", "12_행동특성및종합의견", "심각오류(건)", "주의확인(건)", "문체권고(건)"]
           ];
           for (const st of summary.students) {
             const hasOfficerErr = st.autonIssues.some(i => i.ruleId === "R13" && i.sev === "ERR");
@@ -6901,9 +6995,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               !summary.hasChangcheSheet ? "-" : (st.clubFilled ? "입력완료" : "미입력(공란)"),
               !summary.hasChangcheSheet ? "-" : (st.hopeText || "미입력"),
               !summary.hasChangcheSheet ? "-" : (st.careerFilled ? "입력완료" : "미입력(공란)"),
-              st.freeSemAreas.length > 0 ? st.freeSemAreas.join(", ") : ((summary.hasFreeSemSheet && st.grade === "1") ? "미입력" : "해당없음"),
               !summary.hasSeoteukSheet ? "-" : st.subjects.length,
               !summary.hasSeoteukSheet ? "-" : (st.subjects.join(", ") || "전 과목 미입력(0건)"),
+              st.freeSemAreas.length > 0 ? st.freeSemAreas.join(", ") : ((summary.hasFreeSemSheet && st.grade === "1") ? "미입력" : "해당없음"),
               !summary.hasReadingSheet ? "-" : (st.readingFilled ? "입력완료" : "미입력"),
               !summary.hasBehaviorSheet ? "-" : (st.behaviorFilled ? "입력완료" : "미입력(공란)"),
               st.errCount, st.warnCount, st.infoCount
@@ -6912,8 +7006,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           const wsMatrix = XLSX.utils.aoa_to_sheet(matrixRows);
           wsMatrix["!cols"] = [
             { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 14 }, { wch: 18 }, { wch: 22 },
-            { wch: 24 }, { wch: 22 }, { wch: 16 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 16 },
-            { wch: 36 }, { wch: 12 }, { wch: 18 }, { wch: 12 }, { wch: 12 }, { wch: 12 }
+            { wch: 24 }, { wch: 22 }, { wch: 16 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 36 },
+            { wch: 14 }, { wch: 12 }, { wch: 18 }, { wch: 12 }, { wch: 12 }, { wch: 12 }
           ];
           XLSX.utils.book_append_sheet(wb, wsMatrix, "00_학급학생별_종합현황");
         }
@@ -7030,7 +7124,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     // 원클릭 예시 검증용 내장 나이스 학급출력물(12종) 가상학급 워크북 로더
     function loadBuiltInSample() {
       switchModeTab("excel", document.querySelector(".mode-tab"));
-      const neis12 = [{"name": "01_학년이력(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "이력학년", "이력반", "이력번호", "담임성명"], ["3", "9", "1", "강민준", "1", "1", "1", "김가상"], ["3", "9", "1", "강민준", "2", "2", "1", "이예시"], ["3", "9", "1", "강민준", "3", "9", "1", "박샘플"], ["3", "9", "2", "고서연", "1", "1", "2", "김가상"], ["3", "9", "2", "고서연", "2", "2", "2", "이예시"], ["3", "9", "2", "고서연", "3", "9", "2", "박샘플"], ["3", "9", "3", "권지호", "1", "1", "3", "김가상"], ["3", "9", "3", "권지호", "2", "2", "3", "이예시"], ["3", "9", "3", "권지호", "3", "9", "3", "박샘플"], ["3", "9", "4", "김도윤", "1", "1", "4", "김가상"], ["3", "9", "4", "김도윤", "2", "2", "4", "이예시"], ["3", "9", "4", "김도윤", "3", "9", "4", "박샘플"], ["3", "9", "5", "나하은", "1", "1", "5", "김가상"], ["3", "9", "5", "나하은", "2", "2", "5", "이예시"], ["3", "9", "5", "나하은", "3", "9", "5", "박샘플"], ["3", "9", "6", "문시우", "1", "1", "6", "김가상"], ["3", "9", "6", "문시우", "2", "2", "6", "이예시"], ["3", "9", "6", "문시우", "3", "9", "6", "박샘플"], ["3", "9", "7", "박서준", "1", "1", "7", "김가상"], ["3", "9", "7", "박서준", "2", "2", "7", "이예시"], ["3", "9", "7", "박서준", "3", "9", "7", "박샘플"], ["3", "9", "8", "배지유", "1", "1", "8", "김가상"], ["3", "9", "8", "배지유", "2", "2", "8", "이예시"], ["3", "9", "8", "배지유", "3", "9", "8", "박샘플"], ["3", "9", "9", "서예준", "1", "1", "9", "김가상"], ["3", "9", "9", "서예준", "2", "2", "9", "이예시"], ["3", "9", "9", "서예준", "3", "9", "9", "박샘플"], ["3", "9", "10", "송유나", "1", "1", "10", "김가상"], ["3", "9", "10", "송유나", "2", "2", "10", "이예시"], ["3", "9", "10", "송유나", "3", "9", "10", "박샘플"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "02_인적사항(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "성별", "주민등록번호", "주소(인적사항 점검)"], ["3", "9", "1", "강민준", "남", "110101-*******", "서울특별시 영등포구 가상대로 10, 101동 101호 (문래동, 푸른아파트)"], ["3", "9", "2", "고서연", "여", "110202-*******", "서울특별시 영등포구 가상대로 20, 102동 202호 (문래동, 푸른아파트)"], ["3", "9", "3", "권지호", "남", "110303-*******", "서울특별시 영등포구 행복로 15, 201호 (당산동)서울특별시 영등포구 가상대로 30, 103동 303호 (문래동, 푸른아파트)"], ["3", "9", "4", "김도윤", "남", "110404-*******", "서울특별시 영등포구 가상대로 40, 104동 404호 (문래동, 푸른아파트)"], ["3", "9", "5", "나하은", "여", "110505-*******", "서울특별시 영등포구 가상대로 50, 105동 505호 (문래동, 푸른아파트)"], ["3", "9", "6", "문시우", "남", "110606-*******", "서울특별시 영등포구 가상대로 60, 106동 606호 (문래동, 푸른아파트)"], ["3", "9", "7", "박서준", "남", "110707-*******", "서울특별시 영등포구 가상대로 70, 107동 707호 (문래동, 푸른아파트)"], ["3", "9", "8", "배지유", "여", "110808-*******", "서울특별시 영등포구 가상대로 80, 108동 808호 (문래동, 푸른아파트)"], ["3", "9", "9", "서예준", "남", "110909-*******", "서울특별시 영등포구 가상대로 90, 109동 909호 (문래동, 푸른아파트)"], ["3", "9", "10", "송유나", "여", "111010-*******", "서울특별시 영등포구 가상대로 100, 110동 1010호 (문래동, 푸른아파트)"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "03_학적사항(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "일자", "학적사항 내용"], ["3", "9", "1", "강민준", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "1", "강민준", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "2", "고서연", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "2", "고서연", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "3", "권지호", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "3", "권지호", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "4", "김도윤", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "4", "김도윤", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "5", "나하은", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "5", "나하은", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "6", "문시우", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "6", "문시우", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "7", "박서준", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "7", "박서준", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "8", "배지유", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "8", "배지유", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "9", "서예준", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "9", "서예준", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "10", "송유나", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "10", "송유나", "2024년03월01일", "영서중학교 제1학년 입학"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "04_출결상황(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "수업일수", "질병결석", "미인정결석", "기타결석", "지각합계", "조퇴합계", "결과합계", "출결집계요약", "출결 특기사항"], ["3", "9", "1", "강민준", "190", "0", "0", "0", "0", "0", "0", "결석·지각·조퇴·결과 없음(0회) → 개근 대상", "개근"], ["3", "9", "2", "고서연", "190", "0", "0", "0", "0", "0", "0", "결석·지각·조퇴·결과 없음(0회) → 개근 대상", ""], ["3", "9", "3", "권지호", "190", "7", "0", "0", "1", "0", "0", "질병결석 7, 지각 1(질1/미0/기0)", ""], ["3", "9", "4", "김도윤", "190", "0", "0", "2", "0", "0", "0", "기타결석 2", ""], ["3", "9", "5", "나하은", "190", "0", "0", "0", "1", "0", "0", "지각 1(질1/미0/기0)", "개근"], ["3", "9", "6", "문시우", "190", "0", "4", "0", "2", "0", "0", "미인정결석 4, 지각 2(질0/미2/기0)", ""], ["3", "9", "7", "박서준", "190", "6", "0", "0", "0", "0", "0", "질병결석 6", "독감 및 장염 증세 악화로 인한 입원 치료(6일)"], ["3", "9", "8", "배지유", "190", "0", "0", "0", "0", "0", "0", "결석·지각·조퇴·결과 없음(0회) → 개근 대상", ""], ["3", "9", "9", "서예준", "190", "1", "0", "0", "0", "0", "0", "질병결석 1", ""], ["3", "9", "10", "송유나", "190", "0", "0", "0", "0", "0", "0", "결석·지각·조퇴·결과 없음(0회) → 개근 대상", "3년 개근"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "05_수상경력(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "학기", "구분", "수상명/영역", "등급(위)", "수상연월일", "수여기관", "참가대상/특기사항"], ["3", "9", "1", "강민준", "1", "수상경력", "과학탐구발표대회(공동수상,2인)", "금상(1위)", "2026.05.15.", "영서중학교장", "전교생 중 참가자(12명)"], ["3", "9", "2", "고서연", "1", "수상경력", "과학탐구발표대회(공동수상, 2인)", "은상(2위)", "2026.05.15.", "영서중학교장", "전교생 중 참가자(12명)"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "06_학교폭력조치상황(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "조치결정일자", "학교폭력 조치사항"], ["3", "9", "-", "(학급 전체)", "-", "조회된 데이터가 없습니다. (해당 사항 없음)"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "07_봉사활동상황(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "일자 또는 기간", "장소 또는 주관기관명", "활동내용", "시간", "시간누계"], ["3", "9", "1", "강민준", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "1", "강민준", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "2", "고서연", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "2", "고서연", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "3", "권지호", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "3", "권지호", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "4", "김도윤", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "4", "김도윤", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "5", "나하은", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "5", "나하은", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "6", "문시우", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "7", "박서준", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "7", "박서준", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "8", "배지유", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "8", "배지유", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "9", "서예준", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "9", "서예준", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "10", "송유나", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "10", "송유나", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "2", "고서연", "2026.10.12.", "(개인)영등포구립도서관", "도서 정리 활동을 통해 큰 보람을 느끼고 나눔의 가치를 배움.", "2", "5"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "08_창의적체험활동(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "자율활동 특기사항", "동아리활동 특기사항", "진로활동 희망분야", "진로활동 특기사항"], ["3", "9", "1", "강민준", "1학기 학급 회장(2026.03.01.-2026.08.09.)으로서 학급 자치 회의를 민주적으로 진행하고 학급 규칙 준수 캠페인을 주도함.", "(과학실험반) 산염기 중화반응 실험을 설계하고 지시약 변화 과정을 분석하여 발표함.", "인공지능연구원", "인공지능 윤리 딜레마를 주제로 카드뉴스를 제작하고 미래 소프트웨어 엔지니어의 역할을 탐구함."], ["3", "9", "2", "고서연", "1학기 학급 회장으로 활동하며 급우들의 의견을 경청하고 합리적인 의사결정을 이끌어냄.", "(독서토론반) 사회 현안 관련 도서를 읽고 찬반 입론서를 작성하여 논리적으로 토론함.", "초등교사", "교육학 관련 진로 체험을 통해 미래 교육 환경 변화와 교사의 소통 역량을 탐구함."], ["3", "9", "3", "권지호", "2학기 학급 회장(2026.08.10.-2026.12.30.)으로 활동하며 학급 환경 정비를 이끌고 면학 분위기 조성에 기여함.", "", "로봇공학자", "진로 탐색 검사를 통해 진로와 관련된 자신의 흥미, 능력, 가치관 파악하고 적성에 맞는 전공 계열을 탐색함."], ["3", "9", "4", "김도윤", "2학기 학급 부회장(2026.08.10.-2026.02.28.)으로서 학급 행사를 성실히 지원함.", "(자율동아리:코딩탐구반) 파이썬을 활용하여 급식 알리미 프로그램을 개발하고 큰 호응을 얻음.", "진로 탐색 중", "정보보안 전문가 특강을 듣고 개인정보 보호와 암호화 기술의 중요성을 정리하여 발표함."], ["3", "9", "5", "나하은", "디지털 역량 교육을 통해 딥페이크 예방 수칙을 학습하고 캠페인 포스터를 제작함.학급 회장 선거에 민주적인 절차에 따라 참여함.", "(방송반) 점심시간 교내 방송 송출을 담당하며 정확한 발음으로 학교 소식을 전달함.", "방송PD", "미디어 리터러시 교육에 참여하여 공익광고 스토리보드를 직접 기획하고 발표함."], ["3", "9", "6", "문시우", "지능정보서비스 과의존 예방교육을 통해 자신의 스마트폰 사용 습관을 점검하고 실천 계획을 수립함.", "", "현재 진로 희망 없음", "자신의 흥미와 적성을 진단하는 진로 심리검사에 참여하고 관련 직업군을 조사함."], ["3", "9", "7", "박서준", "세계시민교육을 통해 기후위기 대응 방안을 모둠원들과 토의하고 실천 서약서를 작성함.", "(기초체력증진반) 규칙적인 트랙 달리기와 배드민턴 훈련을 통해 기초 체력을 기름.", "건축가", "친환경 제로에너지 건축 사례를 조사하고 미래 도시 공간 설계 모형을 구상함."], ["3", "9", "8", "배지유", "학교폭력 예방 캠페인에서 친구 사랑 문구를 제작하고 공감 대화법을 실습함.", "", "수의사", "생명존중과 동물복지 제도를 조사하고 수의학 분야의 세부 진로를 탐색함."], ["3", "9", "9", "서예준", "재난안전 대피 훈련에 진지한 태도로 참여하며 응급처치 및 심폐소생술(CPR) 절차를 숙지함.", "(합창반) 파트별 화음 연습에 성실히 참여하여 학급 간 협동심을 기름.", "항공기조종사", "항공 운항 원리와 기상 분석 기법을 조사하며 항공 분야 진로 로드맵을 작성함."], ["3", "9", "10", "송유나", "1학기 반장으로 선출되어 아침 독서 시간을 운영하고 급우들의 고충을 세심하게 배려함.", "", "시각디자이너", "색채 심리와 타이포그래피의 기초를 탐색하고 친환경 패키지 디자인 시안을 제작함."]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "09_자유학기활동상황(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "학기", "영역", "이수시간", "자유학기 특기사항"], ["3", "9", "-", "(학급 전체)", "-", "자유학기", "-", "조회된 데이터가 없습니다."]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "10_과목별세부능력및특기사항(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "과목", "학기", "자유학기", "학교자율시간", "세부능력 및 특기사항"], ["3", "9", "1", "강민준", "국어", "1", "", "", "문학 작품을 감상할 때 작품의 표현과 구성을 근거로 자신의 해석을 논리적으로 전개하는 능력이 뛰어남. 서평 쓰기 활동에서도 주체적인 관점에서 근거를 들어 완성도 높은 글을 작성함."], ["3", "9", "2", "고서연", "국어", "1", "", "", "토론 수업에서 논제에 대한 찬반 근거를 다각도로 수집하고 상대방의 반론에 논리적으로 재반박하는 의사소통 역량이 돋보임. 보고서를 작성할 때 필요현 표현상의 특징을 잘 파악하여 모둠 토의를 이끔."], ["3", "9", "3", "권지호", "국어", "1", "", "", "시어의 함축적 의미를 화자의 정서와 연결하여 깊이 있게 감상함. 관찰 결과를 바탕으로 보고하는 글을 쓸 때 절차와 결과가 분명히 드러나도록 내용을 체계적으로 구성함,"], ["3", "9", "4", "김도윤", "수학", "1", "", "", "실생활 주변에서 이차방정식으로 나타낼 수 있는 상황을 찾아 식으로 올바르게 표현하고 해의 의미를 설명함. 교내 수학경시대회에서 최우수상을 수상하며 뛰어난 문제해결력을 보임."], ["3", "9", "5", "나하은", "수학", "1", "", "", "피타고라스 정리의 다양한 증명 방법을 탐구하고 도형의 성질을 활용하여 복합적인 기하 문제를 논리적으로 해결함. 급우들에게 풀이 과정을 친절하게 설명하며 협동 학습을 이끎."], ["3", "9", "7", "박서준", "수학", "1", "", "", "피타고라스 정리의 다양한 증명 방법을 탐구하고 도형의 성질을 활용하여 복합적인 기하 문제를 논리적으로 해결함. 급우들에게 풀이 과정을 친절하게 설명하며 협동 학습을 이끎."], ["3", "9", "8", "배지유", "과학", "1", "", "", "화학 반응에서의 질량 보존 법칙과 일정 성분비 법칙을 모형 실험을 통해  검증하고 실험 오차의 원인을 분석적으로 제시함."], ["3", "9", "9", "서예준", "체육", "1", "", "", "배구 경기에서 정확한 언더핸드 토스와 서브 기술을 구사하며 팀 전술 운용에 기여함. 학생건강체력평가(PAPS)에서 2등급을 달성하며 기초체력을 꾸준히 기름."], ["3", "9", "10", "송유나", "영어", "1", "", "", "다양한 주제의 영문 텍스트를 읽고 중심 내용과 세부 정보를 정확하게 파악함. 모둠 프로젝트에서 환경 보호 캠페인 대본을 영어로 작성하여 유창하게 발표함."]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "11_독서활동상황(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "과목 또는 영역", "학기", "독서활동상황"], ["3", "9", "1", "강민준", "공통", "1", "코스모스(칼 세이건), 아몬드(손원평)"], ["3", "9", "2", "고서연", "국어", "1", "아몬드(손원평)를 읽고 타인의 아픔에 공감하는 태도를 기르는 계기가 됨."], ["3", "9", "3", "권지호", "과학", "1", "이기적 유전자(리처드 도킨스), 데미안, 이기적 유전자(리처드 도킨스)"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "12_행동특성및종합의견(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "행동특성 및 종합의견"], ["3", "9", "1", "강민준", "매사 긍정적이고 책임감이 강하며 학급의 궂은일에 솔선수범하는 모범적인 학생임. 모둠 활동에서 급우들의 다양한 의견을 존중하고 원만하게 조율하는 리더십이 돋보임."], ["3", "9", "2", "고서연", "배려심이 깊고 경청하는 태도가 몸에 배어 있어 교우 관계가 매우 원만함. 자신이 맡은 역할은 끝까지 완수하는 성실함을 지님."], ["3", "9", "3", "권지호", "예의가 바르고 규칙을 잘 준수하며 학습 태도가 차분함. 강민준은 학급 문고를 꾸준히 정리하며 면학 분위기 조성에 기여함."], ["3", "9", "4", "김도윤", "호기심이 많고 창의적인 아이디어를 자주 제시하여 수업에 활기를 불어넣음. 꾸준한 자기성찰을 통해 학습 습관을 개선하려는 의지가 돋보임."], ["3", "9", "5", "나하은", ""], ["3", "9", "6", "문시우", "차분하고 온화한 성품으로 친구들의 이야기를 잘 들어주며, 예술 및 체육 활동에서 잠재력을 발휘함."], ["3", "9", "7", "박서준", "목표 의식이 뚜렷하고 자기주도적 학습 능력이 우수하며, 어려운 문제를 끝까지 해결하려는 끈기가 뛰어남."], ["3", "9", "8", "배지유", "생명을 존중하고 환경을 아끼는 태도가 모범적이며, 학급 봉사활동에 자발적으로 참여하여 공동체에 기여함."], ["3", "9", "9", "서예준", "협동심과 스포츠맨십이 뛰어나 체육 및 모둠 활동에서 급우들을 격려하며 활기찬 학급 분위기를 만듦."], ["3", "9", "10", "송유나", "감수성이 풍부하고 시각적 표현력이 뛰어나며, 학급 게시판 및 행사 홍보물 제작에 재능을 발휘하여 기여함."]], "school": "영서중학교", "classInfo": "3학년 9반"}];
+      const neis12 = [{"name": "01_학년반이력(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "이력학년", "이력반", "이력번호", "담임성명"], ["3", "9", "1", "강민준", "1", "1", "1", "김가상"], ["3", "9", "1", "강민준", "2", "2", "1", "이예시"], ["3", "9", "1", "강민준", "3", "9", "1", "박샘플"], ["3", "9", "2", "고서연", "1", "1", "2", "김가상"], ["3", "9", "2", "고서연", "2", "2", "2", "이예시"], ["3", "9", "2", "고서연", "3", "9", "2", "박샘플"], ["3", "9", "3", "권지호", "1", "1", "3", "김가상"], ["3", "9", "3", "권지호", "2", "2", "3", "이예시"], ["3", "9", "3", "권지호", "3", "9", "3", "박샘플"], ["3", "9", "4", "김도윤", "1", "1", "4", "김가상"], ["3", "9", "4", "김도윤", "2", "2", "4", "이예시"], ["3", "9", "4", "김도윤", "3", "9", "4", "박샘플"], ["3", "9", "5", "나하은", "1", "1", "5", "김가상"], ["3", "9", "5", "나하은", "2", "2", "5", "이예시"], ["3", "9", "5", "나하은", "3", "9", "5", "박샘플"], ["3", "9", "6", "문시우", "1", "1", "6", "김가상"], ["3", "9", "6", "문시우", "2", "2", "6", "이예시"], ["3", "9", "6", "문시우", "3", "9", "6", "박샘플"], ["3", "9", "7", "박서준", "1", "1", "7", "김가상"], ["3", "9", "7", "박서준", "2", "2", "7", "이예시"], ["3", "9", "7", "박서준", "3", "9", "7", "박샘플"], ["3", "9", "8", "배지유", "1", "1", "8", "김가상"], ["3", "9", "8", "배지유", "2", "2", "8", "이예시"], ["3", "9", "8", "배지유", "3", "9", "8", "박샘플"], ["3", "9", "9", "서예준", "1", "1", "9", "김가상"], ["3", "9", "9", "서예준", "2", "2", "9", "이예시"], ["3", "9", "9", "서예준", "3", "9", "9", "박샘플"], ["3", "9", "10", "송유나", "1", "1", "10", "김가상"], ["3", "9", "10", "송유나", "2", "2", "10", "이예시"], ["3", "9", "10", "송유나", "3", "9", "10", "박샘플"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "02_인적사항(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "성별", "주민등록번호", "주소(인적사항 점검)"], ["3", "9", "1", "강민준", "남", "110101-*******", "서울특별시 영등포구 가상대로 10, 101동 101호 (문래동, 푸른아파트)"], ["3", "9", "2", "고서연", "여", "110202-*******", "서울특별시 영등포구 가상대로 20, 102동 202호 (문래동, 푸른아파트)"], ["3", "9", "3", "권지호", "남", "110303-*******", "서울특별시 영등포구 행복로 15, 201호 (당산동)서울특별시 영등포구 가상대로 30, 103동 303호 (문래동, 푸른아파트)"], ["3", "9", "4", "김도윤", "남", "110404-*******", "서울특별시 영등포구 가상대로 40, 104동 404호 (문래동, 푸른아파트)"], ["3", "9", "5", "나하은", "여", "110505-*******", "서울특별시 영등포구 가상대로 50, 105동 505호 (문래동, 푸른아파트)"], ["3", "9", "6", "문시우", "남", "110606-*******", "서울특별시 영등포구 가상대로 60, 106동 606호 (문래동, 푸른아파트)"], ["3", "9", "7", "박서준", "남", "110707-*******", "서울특별시 영등포구 가상대로 70, 107동 707호 (문래동, 푸른아파트)"], ["3", "9", "8", "배지유", "여", "110808-*******", "서울특별시 영등포구 가상대로 80, 108동 808호 (문래동, 푸른아파트)"], ["3", "9", "9", "서예준", "남", "110909-*******", "서울특별시 영등포구 가상대로 90, 109동 909호 (문래동, 푸른아파트)"], ["3", "9", "10", "송유나", "여", "111010-*******", "서울특별시 영등포구 가상대로 100, 110동 1010호 (문래동, 푸른아파트)"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "03_학적사항(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "일자", "학적사항 내용"], ["3", "9", "1", "강민준", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "1", "강민준", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "2", "고서연", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "2", "고서연", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "3", "권지호", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "3", "권지호", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "4", "김도윤", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "4", "김도윤", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "5", "나하은", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "5", "나하은", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "6", "문시우", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "6", "문시우", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "7", "박서준", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "7", "박서준", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "8", "배지유", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "8", "배지유", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "9", "서예준", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "9", "서예준", "2024년03월01일", "영서중학교 제1학년 입학"], ["3", "9", "10", "송유나", "2024년02월08일", "서울가상초등학교 제6학년 졸업"], ["3", "9", "10", "송유나", "2024년03월01일", "영서중학교 제1학년 입학"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "04_출결상황(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "수업일수", "질병결석", "미인정결석", "기타결석", "지각합계", "조퇴합계", "결과합계", "출결집계요약", "출결 특기사항"], ["3", "9", "1", "강민준", "190", "0", "0", "0", "0", "0", "0", "결석·지각·조퇴·결과 없음(0회) → 개근 대상", "개근"], ["3", "9", "2", "고서연", "190", "0", "0", "0", "0", "0", "0", "결석·지각·조퇴·결과 없음(0회) → 개근 대상", ""], ["3", "9", "3", "권지호", "190", "7", "0", "0", "1", "0", "0", "질병결석 7, 지각 1(질1/미0/기0)", ""], ["3", "9", "4", "김도윤", "190", "0", "0", "2", "0", "0", "0", "기타결석 2", ""], ["3", "9", "5", "나하은", "190", "0", "0", "0", "1", "0", "0", "지각 1(질1/미0/기0)", "개근"], ["3", "9", "6", "문시우", "190", "0", "4", "0", "2", "0", "0", "미인정결석 4, 지각 2(질0/미2/기0)", ""], ["3", "9", "7", "박서준", "190", "6", "0", "0", "0", "0", "0", "질병결석 6", "독감 및 장염 증세 악화로 인한 입원 치료(6일)"], ["3", "9", "8", "배지유", "190", "0", "0", "0", "0", "0", "0", "결석·지각·조퇴·결과 없음(0회) → 개근 대상", ""], ["3", "9", "9", "서예준", "190", "1", "0", "0", "0", "0", "0", "질병결석 1", ""], ["3", "9", "10", "송유나", "190", "0", "0", "0", "0", "0", "0", "결석·지각·조퇴·결과 없음(0회) → 개근 대상", "3년 개근"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "05_수상경력(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "학기", "구분", "수상명/영역", "등급(위)", "수상연월일", "수여기관", "참가대상/특기사항"], ["3", "9", "1", "강민준", "1", "수상경력", "과학탐구발표대회(공동수상,2인)", "금상(1위)", "2026.05.15.", "영서중학교장", "전교생 중 참가자(12명)"], ["3", "9", "2", "고서연", "1", "수상경력", "과학탐구발표대회(공동수상, 2인)", "은상(2위)", "2026.05.15.", "영서중학교장", "전교생 중 참가자(12명)"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "06_학교폭력조치상황관리(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "조치결정일자", "학교폭력 조치사항"], ["3", "9", "-", "(학급 전체)", "-", "조회된 데이터가 없습니다. (해당 사항 없음)"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "07_봉사활동상황(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "일자 또는 기간", "장소 또는 주관기관명", "활동내용", "시간", "시간누계"], ["3", "9", "1", "강민준", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "1", "강민준", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "2", "고서연", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "2", "고서연", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "3", "권지호", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "3", "권지호", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "4", "김도윤", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "4", "김도윤", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "5", "나하은", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "5", "나하은", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "6", "문시우", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "7", "박서준", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "7", "박서준", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "8", "배지유", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "8", "배지유", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "9", "서예준", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "9", "서예준", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "10", "송유나", "2026.03.15.", "(학교)영서중학교", "봉사활동 사전교육", "1", "1"], ["3", "9", "10", "송유나", "2026.09.10.", "(학교)영서중학교", "탄소중립 환경정화 캠페인", "2", "3"], ["3", "9", "2", "고서연", "2026.10.12.", "(개인)영등포구립도서관", "도서 정리 활동을 통해 큰 보람을 느끼고 나눔의 가치를 배움.", "2", "5"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "08_창의적체험활동(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "자율활동 특기사항", "동아리활동 특기사항", "진로활동 희망분야", "진로활동 특기사항"], ["3", "9", "1", "강민준", "1학기 학급 회장(2026.03.01.-2026.08.09.)으로서 학급 자치 회의를 민주적으로 진행하고 학급 규칙 준수 캠페인을 주도함.", "(과학실험반) 산염기 중화반응 실험을 설계하고 지시약 변화 과정을 분석하여 발표함.", "인공지능연구원", "인공지능 윤리 딜레마를 주제로 카드뉴스를 제작하고 미래 소프트웨어 엔지니어의 역할을 탐구함."], ["3", "9", "2", "고서연", "1학기 학급 회장으로 활동하며 급우들의 의견을 경청하고 합리적인 의사결정을 이끌어냄.", "(독서토론반) 사회 현안 관련 도서를 읽고 찬반 입론서를 작성하여 논리적으로 토론함.", "초등교사", "교육학 관련 진로 체험을 통해 미래 교육 환경 변화와 교사의 소통 역량을 탐구함."], ["3", "9", "3", "권지호", "2학기 학급 회장(2026.08.10.-2026.12.30.)으로 활동하며 학급 환경 정비를 이끌고 면학 분위기 조성에 기여함.", "", "로봇공학자", "진로 탐색 검사를 통해 진로와 관련된 자신의 흥미, 능력, 가치관 파악하고 적성에 맞는 전공 계열을 탐색함."], ["3", "9", "4", "김도윤", "2학기 학급 부회장(2026.08.10.-2026.02.28.)으로서 학급 행사를 성실히 지원함.", "(자율동아리:코딩탐구반) 파이썬을 활용하여 급식 알리미 프로그램을 개발하고 큰 호응을 얻음.", "진로 탐색 중", "정보보안 전문가 특강을 듣고 개인정보 보호와 암호화 기술의 중요성을 정리하여 발표함."], ["3", "9", "5", "나하은", "디지털 역량 교육을 통해 딥페이크 예방 수칙을 학습하고 캠페인 포스터를 제작함.학급 회장 선거에 민주적인 절차에 따라 참여함.", "(방송반) 점심시간 교내 방송 송출을 담당하며 정확한 발음으로 학교 소식을 전달함.", "방송PD", "미디어 리터러시 교육에 참여하여 공익광고 스토리보드를 직접 기획하고 발표함."], ["3", "9", "6", "문시우", "지능정보서비스 과의존 예방교육을 통해 자신의 스마트폰 사용 습관을 점검하고 실천 계획을 수립함.", "", "현재 진로 희망 없음", "자신의 흥미와 적성을 진단하는 진로 심리검사에 참여하고 관련 직업군을 조사함."], ["3", "9", "7", "박서준", "세계시민교육을 통해 기후위기 대응 방안을 모둠원들과 토의하고 실천 서약서를 작성함.", "(기초체력증진반) 규칙적인 트랙 달리기와 배드민턴 훈련을 통해 기초 체력을 기름.", "건축가", "친환경 제로에너지 건축 사례를 조사하고 미래 도시 공간 설계 모형을 구상함."], ["3", "9", "8", "배지유", "학교폭력 예방 캠페인에서 친구 사랑 문구를 제작하고 공감 대화법을 실습함.", "", "수의사", "생명존중과 동물복지 제도를 조사하고 수의학 분야의 세부 진로를 탐색함."], ["3", "9", "9", "서예준", "재난안전 대피 훈련에 진지한 태도로 참여하며 응급처치 및 심폐소생술(CPR) 절차를 숙지함.", "(합창반) 파트별 화음 연습에 성실히 참여하여 학급 간 협동심을 기름.", "항공기조종사", "항공 운항 원리와 기상 분석 기법을 조사하며 항공 분야 진로 로드맵을 작성함."], ["3", "9", "10", "송유나", "1학기 반장으로 선출되어 아침 독서 시간을 운영하고 급우들의 고충을 세심하게 배려함.", "", "시각디자이너", "색채 심리와 타이포그래피의 기초를 탐색하고 친환경 패키지 디자인 시안을 제작함."]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "10_자유학기활동(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "학기", "영역", "이수시간", "자유학기 특기사항"], ["3", "9", "-", "(학급 전체)", "-", "자유학기", "-", "조회된 데이터가 없습니다."]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "09_세부능력및특기사항(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "과목", "학기", "자유학기", "학교자율시간", "세부능력 및 특기사항"], ["3", "9", "1", "강민준", "국어", "1", "", "", "문학 작품을 감상할 때 작품의 표현과 구성을 근거로 자신의 해석을 논리적으로 전개하는 능력이 뛰어남. 서평 쓰기 활동에서도 주체적인 관점에서 근거를 들어 완성도 높은 글을 작성함."], ["3", "9", "2", "고서연", "국어", "1", "", "", "토론 수업에서 논제에 대한 찬반 근거를 다각도로 수집하고 상대방의 반론에 논리적으로 재반박하는 의사소통 역량이 돋보임. 보고서를 작성할 때 필요현 표현상의 특징을 잘 파악하여 모둠 토의를 이끔."], ["3", "9", "3", "권지호", "국어", "1", "", "", "시어의 함축적 의미를 화자의 정서와 연결하여 깊이 있게 감상함. 관찰 결과를 바탕으로 보고하는 글을 쓸 때 절차와 결과가 분명히 드러나도록 내용을 체계적으로 구성함,"], ["3", "9", "4", "김도윤", "수학", "1", "", "", "실생활 주변에서 이차방정식으로 나타낼 수 있는 상황을 찾아 식으로 올바르게 표현하고 해의 의미를 설명함. 교내 수학경시대회에서 최우수상을 수상하며 뛰어난 문제해결력을 보임."], ["3", "9", "5", "나하은", "수학", "1", "", "", "피타고라스 정리의 다양한 증명 방법을 탐구하고 도형의 성질을 활용하여 복합적인 기하 문제를 논리적으로 해결함. 급우들에게 풀이 과정을 친절하게 설명하며 협동 학습을 이끎."], ["3", "9", "7", "박서준", "수학", "1", "", "", "피타고라스 정리의 다양한 증명 방법을 탐구하고 도형의 성질을 활용하여 복합적인 기하 문제를 논리적으로 해결함. 급우들에게 풀이 과정을 친절하게 설명하며 협동 학습을 이끎."], ["3", "9", "8", "배지유", "과학", "1", "", "", "화학 반응에서의 질량 보존 법칙과 일정 성분비 법칙을 모형 실험을 통해  검증하고 실험 오차의 원인을 분석적으로 제시함."], ["3", "9", "9", "서예준", "체육", "1", "", "", "배구 경기에서 정확한 언더핸드 토스와 서브 기술을 구사하며 팀 전술 운용에 기여함. 학생건강체력평가(PAPS)에서 2등급을 달성하며 기초체력을 꾸준히 기름."], ["3", "9", "10", "송유나", "영어", "1", "", "", "다양한 주제의 영문 텍스트를 읽고 중심 내용과 세부 정보를 정확하게 파악함. 모둠 프로젝트에서 환경 보호 캠페인 대본을 영어로 작성하여 유창하게 발표함."]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "11_독서활동상황(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "과목 또는 영역", "학기", "독서활동상황"], ["3", "9", "1", "강민준", "공통", "1", "코스모스(칼 세이건), 아몬드(손원평)"], ["3", "9", "2", "고서연", "국어", "1", "아몬드(손원평)를 읽고 타인의 아픔에 공감하는 태도를 기르는 계기가 됨."], ["3", "9", "3", "권지호", "과학", "1", "이기적 유전자(리처드 도킨스), 데미안, 이기적 유전자(리처드 도킨스)"]], "school": "영서중학교", "classInfo": "3학년 9반"}, {"name": "12_행동특성및종합의견(3학년 9반)", "rawRows": [["학년", "반", "번호", "성명", "행동특성 및 종합의견"], ["3", "9", "1", "강민준", "매사 긍정적이고 책임감이 강하며 학급의 궂은일에 솔선수범하는 모범적인 학생임. 모둠 활동에서 급우들의 다양한 의견을 존중하고 원만하게 조율하는 리더십이 돋보임."], ["3", "9", "2", "고서연", "배려심이 깊고 경청하는 태도가 몸에 배어 있어 교우 관계가 매우 원만함. 자신이 맡은 역할은 끝까지 완수하는 성실함을 지님."], ["3", "9", "3", "권지호", "예의가 바르고 규칙을 잘 준수하며 학습 태도가 차분함. 강민준은 학급 문고를 꾸준히 정리하며 면학 분위기 조성에 기여함."], ["3", "9", "4", "김도윤", "호기심이 많고 창의적인 아이디어를 자주 제시하여 수업에 활기를 불어넣음. 꾸준한 자기성찰을 통해 학습 습관을 개선하려는 의지가 돋보임."], ["3", "9", "5", "나하은", ""], ["3", "9", "6", "문시우", "차분하고 온화한 성품으로 친구들의 이야기를 잘 들어주며, 예술 및 체육 활동에서 잠재력을 발휘함."], ["3", "9", "7", "박서준", "목표 의식이 뚜렷하고 자기주도적 학습 능력이 우수하며, 어려운 문제를 끝까지 해결하려는 끈기가 뛰어남."], ["3", "9", "8", "배지유", "생명을 존중하고 환경을 아끼는 태도가 모범적이며, 학급 봉사활동에 자발적으로 참여하여 공동체에 기여함."], ["3", "9", "9", "서예준", "협동심과 스포츠맨십이 뛰어나 체육 및 모둠 활동에서 급우들을 격려하며 활기찬 학급 분위기를 만듦."], ["3", "9", "10", "송유나", "감수성이 풍부하고 시각적 표현력이 뛰어나며, 학급 게시판 및 행사 홍보물 제작에 재능을 발휘하여 기여함."]], "school": "영서중학교", "classInfo": "3학년 9반"}];
       if (neis12[0] && neis12[0].school) {
         APP_CONFIG.schoolName = neis12[0].school;
         const hdrEl = document.getElementById("hdrSchoolName");
@@ -8114,7 +8208,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           const rawArea = String(rec.subject || "").trim() || "활동";
           const subjName = rawArea.startsWith("[자유학기]") ? rawArea : `[자유학기] ${rawArea}`;
           const grp = ensureGroup("SUBJECT", subjName);
-          pushGroupItem(grp, rec, stuKey, "자유학기(09번)", rec.text, filterIssues(rec.issues));
+          pushGroupItem(grp, rec, stuKey, "자유학기(10번)", rec.text, filterIssues(rec.issues));
         }
 
         // 2. 동아리별 분류 (08_창의적체험활동 동아리활동 특기사항)
@@ -8386,8 +8480,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             ${hasAnyRelevantSheet
               ? `<div style="font-size:15px; font-weight:700; color:var(--success); margin-bottom:6px;">검출된 오류·주의 내역이 없습니다.</div>
                  <div style="font-size:13px;">모든 ${mode === "SUBJECT" ? "과목" : "동아리"} 항목이 2026 기재요령 및 본교 기준을 정상 통과했습니다.</div>`
-              : `<div style="font-size:14.5px; font-weight:600; color:var(--text); margin-bottom:6px;">불러온 파일에서 ${mode === "SUBJECT" ? "과목별 세부능력 및 특기사항(10번)" : "창의적체험활동 동아리활동(08번)"} 데이터를 찾지 못했습니다.</div>
-                 <div style="font-size:12.5px;">나이스 [학생부 항목별 조회 › (현재학년) 탭]에서 내려받은 해당 항목 XLSX/XLS data 파일을 추가로 합쳐 주세요.</div>`
+              : `<div style="font-size:14.5px; font-weight:600; color:var(--text); margin-bottom:6px;">불러온 파일에서 ${mode === "SUBJECT" ? "세부능력및특기사항(현재학년)(09번)" : "창의적체험활동(현재학년) 동아리활동(08번)"} 데이터를 찾지 못했습니다.</div>
+                 <div style="font-size:12.5px;">나이스 [학생부 항목별 조회]에서 해당 항목(${mode === "SUBJECT" ? "세부능력및특기사항(현재학년)" : "창의적체험활동(현재학년)"})의 XLSX/XLS data 파일을 추가로 합쳐 주세요.</div>`
             }
           </div>
         `;
