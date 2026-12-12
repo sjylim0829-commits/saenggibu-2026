@@ -2458,6 +2458,32 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       return false;
     }
 
+    // 크로닉스 페이지 분할로 동일 학생·영역 행이 다음 페이지에 이어질 때 어절 절단/문장부호를 손상 없이 복원 결합
+    function joinWrappedNeisText(prevRaw, nextRaw, isPageContinuation = false) {
+      const p = String(prevRaw ?? "");
+      const n = String(nextRaw ?? "");
+      if (!p.trim()) return n;
+      if (!n.trim()) return p;
+      const pTrimEnd = p.trimEnd();
+      const nTrimStart = n.trimStart();
+      if (/^\([^()]{2,40}\)/.test(nTrimStart) || /^\[[^\[\]]{2,40}\]/.test(nTrimStart)) {
+        return pTrimEnd + "\n" + nTrimStart;
+      }
+      if (/\s$/.test(p) && /^\s/.test(n)) {
+        return pTrimEnd + " " + nTrimStart;
+      }
+      if (/\s$/.test(p) || /^\s/.test(n)) {
+        return p + n;
+      }
+      if (isPageContinuation) {
+        if (/[.,?!;:]$/.test(pTrimEnd)) {
+          return pTrimEnd + " " + nTrimStart;
+        }
+        return pTrimEnd + nTrimStart;
+      }
+      return pTrimEnd + "\n" + nTrimStart;
+    }
+
     // 창의적 체험활동 영역명 정규화 (1·2학년 '자율·자치활동' 모든 중점 기호·줄바꿈 변형 및 3학년 '자율활동' 완벽 인식)
     function parseChangcheArea(val) {
       const raw = String(val ?? "").trim();
@@ -2487,51 +2513,66 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     function startsWithSeoteukSubjectHeader(rawLine) {
       const s = String(rawLine || "").trim();
       if (!s) return false;
-      const mTag = s.match(/^([가-힣A-Za-z0-9·ㆍ‧․&/+\- ]{2,24}?)\s*\(\s*([^()\r\n]{2,30})\s*\)\s*[:：]/);
+      const mTag = s.match(/^(?:\(\s*[12]학기\s*\)\s*)?([가-힣A-Za-z0-9·ㆍ‧․&/+\- ]{2,24}?)\s*\(\s*([^()\r\n]{2,30})\s*\)\s*[:：]/);
       if (mTag && isSubjectTagParenthetical(mTag[2])) return true;
-      const mPlain = s.match(/^([가-힣·ㆍ‧․ ]{2,14}?)\s*[:：]/);
+      const mPlain = s.match(/^(?:\(\s*[12]학기\s*\)\s*)?([가-힣·ㆍ‧․ ]{2,14}?)\s*[:：]/);
       if (mPlain && MIDDLE_SCHOOL_KNOWN_SUBJECT_RX.test(normalizeSeoteukSubjectName(mPlain[1]))) return true;
       return false;
     }
 
-    // 한 셀에 '국어(자유학기): ...사회(자유학기): ...도덕(자유학기): ...' 형태로 여러 과목이 결합된 경우 과목별 배열로 정밀 분리
+    // 한 셀에 '국어(자유학기): ...사회(자유학기): ...(1학기)수학: ...(2학기)도덕: ...' 형태로 여러 과목·학기가 결합된 경우 정밀 분리
     function splitCombinedSeoteukText(rawText, existingSubj = "", existingFree = "", existingAuto = "") {
       const text = String(rawText || "").trim();
       if (!text) return null;
 
       const matches = [];
 
-      // 패턴 A: '(자유학기)', '(학교자율시간)', '(자유학기, 학교자율시간)' 등 명시적 태그가 붙은 과목 헤더
-      const taggedRx = /([가-힣A-Za-z0-9\u2160-\u217F·ㆍ‧․&/+\- ]{2,26}?)\s*\(\s*([^()\r\n]{2,30})\s*\)\s*[:：]/g;
+      // 패턴 A: '(자유학기)', '(학교자율시간)', '(1학기)체육(자유학기):' 등 명시적 태그가 붙은 과목 헤더
+      const taggedRx = /(?:\(\s*([12])학기\s*\)\s*)?([가-힣A-Za-z0-9\u2160-\u217F·ㆍ‧․&/+\- ]{2,26}?)\s*\(\s*([^()\r\n]{2,30})\s*\)\s*[:：]/g;
       let m;
       while ((m = taggedRx.exec(text)) !== null) {
-        const parenTag = String(m[2] || "").trim();
+        const semPrefix = m[1] || "";
+        const parenTag = String(m[3] || "").trim();
         if (!isSubjectTagParenthetical(parenTag)) continue;
 
-        let rawPre = m[1];
+        let rawPre = m[2];
         let matchStart = m.index;
 
-        // rawPre 안에 줄바꿈/문장부호가 포함되었다면 마지막 경계 이후만 과목명 후보로 절단
-        const lastBreak = Math.max(
-          rawPre.lastIndexOf("\n"),
-          rawPre.lastIndexOf("\r"),
-          rawPre.lastIndexOf("."),
-          rawPre.lastIndexOf("?"),
-          rawPre.lastIndexOf("!")
-        );
-        if (lastBreak >= 0) {
-          matchStart += lastBreak + 1;
-          rawPre = rawPre.slice(lastBreak + 1);
+        if (!semPrefix) {
+          // rawPre 안에 줄바꿈/문장부호가 포함되었다면 마지막 경계 이후만 과목명 후보로 절단
+          const lastBreak = Math.max(
+            rawPre.lastIndexOf("\n"),
+            rawPre.lastIndexOf("\r"),
+            rawPre.lastIndexOf("."),
+            rawPre.lastIndexOf("?"),
+            rawPre.lastIndexOf("!")
+          );
+          if (lastBreak >= 0) {
+            matchStart += lastBreak + 1;
+            rawPre = rawPre.slice(lastBreak + 1);
+          }
+
+          const leadWs = rawPre.match(/^[\s,]+/);
+          if (leadWs) {
+            matchStart += leadWs[0].length;
+            rawPre = rawPre.slice(leadWs[0].length);
+          }
         }
 
-        const leadWs = rawPre.match(/^[\s,]+/);
-        if (leadWs) {
-          matchStart += leadWs[0].length;
-          rawPre = rawPre.slice(leadWs[0].length);
+        // rawPre 바로 앞에 '(1학기)' 또는 '(2학기)'가 붙어 있었지만 regex 그룹1에 잡히지 않은 경우 보정
+        let extractedSem = semPrefix;
+        if (!extractedSem) {
+          const beforeSlice = text.slice(Math.max(0, matchStart - 10), matchStart);
+          const semBeforeM = beforeSlice.match(/\(\s*([12])학기\s*\)\s*$/);
+          if (semBeforeM) {
+            extractedSem = semBeforeM[1];
+            matchStart -= semBeforeM[0].length;
+          }
         }
 
         const trueBefore = text.slice(0, matchStart);
         const atCleanBoundary =
+          Boolean(extractedSem) ||
           trueBefore.trim().length === 0 ||
           /[\r\n]\s*$/.test(trueBefore) ||
           /[.?!,]\s*$/.test(trueBefore);
@@ -2561,7 +2602,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           const parts = candSubj.split(/\s+/);
           if (parts.length >= 2) {
             const tail = parts[parts.length - 1];
-            const tailIdx = text.lastIndexOf(tail, m.index + m[1].length);
+            const tailIdx = text.lastIndexOf(tail, m.index + m[0].length);
             if (tailIdx >= matchStart) {
               matchStart = tailIdx;
               candSubj = tail;
@@ -2578,33 +2619,47 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           startIdx: matchStart,
           contentStart: m.index + m[0].length,
           subject: candSubj,
+          sem: extractedSem,
           freeFlag: isFree,
           autoFlag: isAuto,
           isTagged: true
         });
       }
 
-      // 패턴 B: 괄호 태그가 없는 일반 과목 헤더 — 예: '국어: ...', '사회: ...', '기술·가정: ...', '체육: ...'
-      const plainRx = /(?:^|[\r\n]\s*|[.?!]\s*)([가-힣·ㆍ‧․ ]{2,14}?)\s*[:：]/g;
+      // 패턴 B: 괄호 태그가 없는 일반 과목 헤더 및 위탁·선택교과 헤더 — 예: '국어: ...', '(1학기)수학: ...', '(2학기)도덕: ...', '(1학기)DIY목공: ...', '서양 조리: ...'
+      const nonSubjectColonStopRx = /^(?:예|참고|비고|주제|목표|내용|결과|특징|의미|장점|단점|이유|방법|결론|요약|질문|답변|제목|활동|과제|소감|기타|구분|기간|장소|대상|시간|인원|기준|유의|사유|항목|영역|분야|단계|순서|원인|대안|효과|장르|작품|도서|저자|출판사|강좌|프로그램|동아리|참고사항|특기사항|활동내용|탐구주제|학습내용|수업내용|활동명|주제명|발표주제|토론주제|실험주제|프로젝트|포트폴리오|핵심개념|핵심내용|주요내용|주요활동|출결마감일기준일)$/;
+      const plainRx = /(?:^|[\r\n]\s*|[.?!]\s*)((?:\(\s*([12])학기\s*\)\s*)?([가-힣A-Za-z0-9·ㆍ‧․&/+\- ]{2,18}?))\s*[:：](?=\s)/g;
       while ((m = plainRx.exec(text)) !== null) {
         const fullM = m[0];
-        const subjRaw = m[1];
-        const subjOffsetInFull = fullM.indexOf(subjRaw);
-        const startIdx = m.index + subjOffsetInFull;
+        const headerSpan = m[1];
+        const semPrefix = m[2] || "";
+        const subjRaw = m[3];
+        const hdrOffsetInFull = fullM.indexOf(headerSpan);
+        const startIdx = m.index + hdrOffsetInFull;
         const contentStart = m.index + fullM.length;
 
         if (matches.some(x => startIdx >= x.startIdx && startIdx < x.contentStart)) continue;
 
         const candSubj = normalizeSeoteukSubjectName(subjRaw);
-        if (!MIDDLE_SCHOOL_KNOWN_SUBJECT_RX.test(candSubj)) continue;
+        if (!candSubj || candSubj.length < 2 || candSubj.length > 18) continue;
+        if (!/[가-힣]/.test(candSubj)) continue;
+        const isKnownSubj = MIDDLE_SCHOOL_KNOWN_SUBJECT_RX.test(candSubj);
+        // (1학기)/(2학기) 명시 접두사가 있거나, 문장 끝에 공백 없이 바로 붙은 위탁·선택교과 헤더('...참여함.DIY목공: ...', 셀 시작 '서양 조리: ...')도 안전 분리
+        const prevSlice = text.slice(0, startIdx);
+        const isTightConcatOrStart = startIdx === 0 || /[.?!\r\n]$/.test(prevSlice);
+        const looksLikeCustomSubject =
+          Boolean(semPrefix) ||
+          (isTightConcatOrStart && candSubj.length <= 14 && !nonSubjectColonStopRx.test(candSubj.replace(/\s+/g, "")) && !/(?:함|임|음|됨|보임|기름|이끎|있다|없다|한다|이다|하고|하며|에서|으로|에게|에는|에서는)$/.test(candSubj));
+        if (!isKnownSubj && !looksLikeCustomSubject) continue;
 
         matches.push({
           startIdx,
           contentStart,
           subject: candSubj,
+          sem: semPrefix,
           freeFlag: existingFree,
           autoFlag: existingAuto,
-          isTagged: false
+          isTagged: Boolean(semPrefix)
         });
       }
 
@@ -2628,6 +2683,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         if (leadingText.length >= 2) {
           segments.push({
             subject: hasValidExistingSubj ? existingSubj : "과목 미지정",
+            sem: "",
             freeFlag: existingFree,
             autoFlag: existingAuto,
             text: leadingText
@@ -2641,6 +2697,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const body = text.slice(cur.contentStart, endIdx).trim();
         segments.push({
           subject: cur.subject,
+          sem: cur.sem || "",
           freeFlag: cur.freeFlag,
           autoFlag: cur.autoFlag,
           text: body
@@ -2759,8 +2816,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           let colNum = -1, colName = -1, colGrade = -1, colArea = -1, colTime = -1, colText = -1;
           let curNum = "", curName = "", curRowGrade = "", curArea = "";
           let matchedGradeRowCount = 0;
+          let sawPageBreak = false;
 
           for (const r of rawRows) {
+            if (isNeisPageFooterRow(r)) {
+              sawPageBreak = true;
+              continue;
+            }
             if (isSkipRow(r)) continue;
             const trimmedCells = r.map(x => String(x ?? "").trim());
             const cleanCells = trimmedCells.map(x => x.replace(/\s+/g, ""));
@@ -2935,15 +2997,20 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             }
 
             const combinedRaw = contentCells.map(c => c.raw).join(" ");
+            const isContFromPageBreak = sawPageBreak;
+            sawPageBreak = false;
             if (curArea === "AUTON") {
-              if (st.auton && isSameAreaRepeatRow && !/\s$/.test(st.auton)) st.auton += "\n";
-              st.auton += combinedRaw;
+              st.auton = st.auton
+                ? joinWrappedNeisText(st.auton, combinedRaw, isContFromPageBreak || !isSameAreaRepeatRow)
+                : combinedRaw;
             } else if (curArea === "CLUB") {
-              if (st.club && isSameAreaRepeatRow && !/\s$/.test(st.club)) st.club += "\n";
-              st.club += combinedRaw;
+              st.club = st.club
+                ? joinWrappedNeisText(st.club, combinedRaw, isContFromPageBreak)
+                : combinedRaw;
             } else if (curArea === "CAREER") {
-              if (st.career && isSameAreaRepeatRow && !/\s$/.test(st.career)) st.career += "\n";
-              st.career += combinedRaw;
+              st.career = st.career
+                ? joinWrappedNeisText(st.career, combinedRaw, isContFromPageBreak || !isSameAreaRepeatRow)
+                : combinedRaw;
             }
           }
           return { students, matchedGradeRowCount };
@@ -2966,8 +3033,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const records = [];
         let colSubj = 0, colGrade = 1, colSem = 2, colNum = 3, colName = 4, colFree = -1, colAutoTime = -1, colText = 5;
         let curSubj = "", curGrade = gradeDef, curSem = "", curFree = "", curAuto = "", curNum = "", curName = "";
+        let sawPageBreak = false;
 
         for (const r of rawRows) {
+          if (isNeisPageFooterRow(r)) {
+            sawPageBreak = true;
+            continue;
+          }
           if (isSkipRow(r)) continue;
           const joined = r.map(x => String(x ?? "").replace(/\s+/g, "")).join("");
           if (joined.includes("조회된데이터가없습니다")) {
@@ -3067,10 +3139,33 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           if (vGrade) curGrade = vGrade;
           if (vSem) curSem = vSem;
 
+          const isContAfterBreak = sawPageBreak;
+          sawPageBreak = false;
           if (vNum && /^\d+$/.test(vNum)) {
+            const effGrade = curGrade || gradeDef;
+            const prevRec = records.length > 0 ? records[records.length - 1] : null;
+            const isSameStudentPageWrap = Boolean(
+              prevRec &&
+              prevRec[2] === vNum &&
+              prevRec[0] === effGrade &&
+              (
+                (colSubj < 0) ||
+                (isContAfterBreak && prevRec[4] === curSubj && prevRec[5] === curSem)
+              )
+            );
             curNum = vNum;
             if (vName) curName = vName;
-            records.push([curGrade || gradeDef, clsDef, curNum, curName, colSubj >= 0 ? curSubj : "", curSem, curFree, curAuto, vTextRaw]);
+            if (isSameStudentPageWrap) {
+              if (vTextRaw.trim()) {
+                if (startsWithSeoteukSubjectHeader(vTextRaw)) {
+                  prevRec[8] = prevRec[8].trimEnd() + "\n" + vTextRaw.trimStart();
+                } else {
+                  prevRec[8] = joinWrappedNeisText(prevRec[8], vTextRaw, true);
+                }
+              }
+            } else {
+              records.push([effGrade, clsDef, curNum, curName, colSubj >= 0 ? curSubj : "", curSem, curFree, curAuto, vTextRaw]);
+            }
           } else if (!vNum && !vName && vTextRaw.trim() && records.length > 0) {
             const prevRec = records[records.length - 1];
             const semChanged = vSem && prevRec[5] && vSem !== prevRec[5];
@@ -3080,10 +3175,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               records.push([curGrade || gradeDef, clsDef, curNum, curName, colSubj >= 0 ? curSubj : "", curSem, vFree, vAuto, vTextRaw]);
             } else if (startsWithSeoteukSubjectHeader(vTextRaw)) {
               // 다음 행이 새 과목 헤더('사회(자유학기):' 등)로 시작하면 줄바꿈으로 구분 결합
-              prevRec[8] += "\n" + vTextRaw;
+              prevRec[8] = prevRec[8].trimEnd() + "\n" + vTextRaw.trimStart();
             } else {
               // 페이지 넘김으로 인해 문장 중간이 이어지는 행 결합
-              prevRec[8] += vTextRaw;
+              prevRec[8] = joinWrappedNeisText(prevRec[8], vTextRaw, true);
             }
           }
         }
@@ -3096,7 +3191,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           const splitSegs = splitCombinedSeoteukText(rawBody, recSubj, recFree, recAuto);
           if (splitSegs && splitSegs.length > 0) {
             for (const seg of splitSegs) {
-              outRows.push([rec[0], rec[1], rec[2], rec[3], seg.subject, rec[5], seg.freeFlag, seg.autoFlag, seg.text]);
+              outRows.push([rec[0], rec[1], rec[2], rec[3], seg.subject, seg.sem || rec[5], seg.freeFlag, seg.autoFlag, seg.text]);
             }
           } else {
             rec[8] = rawBody;
@@ -3223,11 +3318,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         return { isNeis: true, type: "READING", name: `11_독서활동상황${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
       }
 
-      // 7. 행동특성 및 종합의견 (12)
+      // 7. 행동특성 및 종합의견 (12 — 페이지 분할로 동일 학생 번호·성명이 반복 출력되는 이어쓰기 행 자동 병합)
       if (reportTitleNorm.includes("행동특성")) {
         const outRows = [["학년", "반", "번호", "성명", "행동특성 및 종합의견"]];
         const records = [];
+        let sawPageBreak = false;
         for (const r of rawRows) {
+          if (isNeisPageFooterRow(r)) {
+            sawPageBreak = true;
+            continue;
+          }
           if (isSkipRow(r)) continue;
           const joined = r.map(x => String(x ?? "").replace(/\s+/g, "")).join("");
           if (joined.includes("번호") && joined.includes("행동특성")) continue;
@@ -3235,10 +3335,18 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           const vName = r.length > 1 ? String(r[1] ?? "").trim() : "";
           const vGrade = r.length > 2 ? cleanNeisNum(r[2]) : "";
           const vTextRaw = r.length > 3 ? String(r[3] ?? "") : "";
+          const isContAfterBreak = sawPageBreak;
+          sawPageBreak = false;
           if (!vNum && !vName && vTextRaw.trim() && records.length > 0) {
-            records[records.length - 1][4] += vTextRaw;
+            records[records.length - 1][4] = joinWrappedNeisText(records[records.length - 1][4], vTextRaw, true);
           } else if (vNum && /^\d+$/.test(vNum)) {
-            records.push([vGrade || gradeDef, clsDef, vNum, vName, vTextRaw]);
+            const effGrade = vGrade || gradeDef;
+            const prevRec = records.length > 0 ? records[records.length - 1] : null;
+            if (prevRec && prevRec[2] === vNum && prevRec[0] === effGrade) {
+              prevRec[4] = joinWrappedNeisText(prevRec[4], vTextRaw, isContAfterBreak || true);
+            } else {
+              records.push([effGrade, clsDef, vNum, vName, vTextRaw]);
+            }
           }
         }
         for (const rec of records) {
@@ -3308,13 +3416,18 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         return { isNeis: true, type: "HISTORY", name: `01_학년반이력${clsSuffix}`, rawRows: outRows, school: schoolName, classInfo };
       }
 
-      // 10. 자유학기활동 (나이스 학생부항목별조회 10번 항목)
+      // 10. 자유학기활동 (나이스 학생부항목별조회 10번 항목 — 페이지 분할 반복행 자동 병합 포함)
       if (reportTitleNorm.includes("자유학기")) {
         const outRows = [["학년", "반", "번호", "성명", "학기", "영역", "이수시간", "자유학기 특기사항"]];
         let colNum = 0, colName = 1, colGrade = 2, colSem = 3, colArea = 4, colHours = 5, colText = 6;
         let curNum = "", curName = "", curGrade = gradeDef, curSem = "", curArea = "", curHours = "";
         const records = [];
+        let sawPageBreak = false;
         for (const r of rawRows) {
+          if (isNeisPageFooterRow(r)) {
+            sawPageBreak = true;
+            continue;
+          }
           if (isSkipRow(r)) continue;
           const joined = r.map(x => String(x ?? "").replace(/\s+/g, "")).join("");
           if (joined.includes("조회된데이터가없습니다")) {
@@ -3360,10 +3473,24 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           if (vArea) curArea = vArea;
           if (vHours !== "") curHours = vHours;
 
-          if (!vNum && !vArea && vTextRaw.trim() && records.length > 0) {
-            records[records.length - 1][7] += vTextRaw;
+          const effGrade = curGrade || gradeDef;
+          const effSem = curSem || "1";
+          const effArea = curArea || "자유학기";
+          const prevRec = records.length > 0 ? records[records.length - 1] : null;
+          const isSameAreaCont = Boolean(
+            prevRec &&
+            prevRec[2] === curNum &&
+            prevRec[0] === effGrade &&
+            prevRec[4] === effSem &&
+            prevRec[5] === effArea
+          );
+          const isContAfterBreak = sawPageBreak;
+          sawPageBreak = false;
+
+          if ((!vNum && !vArea && vTextRaw.trim() && prevRec) || (isSameAreaCont && vTextRaw.trim())) {
+            prevRec[7] = joinWrappedNeisText(prevRec[7], vTextRaw, isContAfterBreak || true);
           } else if (curNum && (vArea || vTextRaw.trim() || vHours !== "")) {
-            records.push([curGrade || gradeDef, clsDef, curNum, curName, curSem || "1", curArea || "자유학기", vHours, vTextRaw]);
+            records.push([effGrade, clsDef, curNum, curName, effSem, effArea, vHours, vTextRaw]);
           }
         }
         for (const rec of records) {
@@ -4723,6 +4850,28 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
         const effMeta = getEffectiveLimit(role, subjectOrArea);
         if (effMeta && effMeta.maxBytes > 0) {
+          // 자유학기활동(10번)은 여러 개설 프로그램 '(프로그램명)(N시간) ...'이 한 영역 셀에 합산 출력되므로 프로그램별 1,500B 한도로 정밀 점검
+          if (role === "FREE_SEM") {
+            const progHeaderRx = /\(([^()\r\n]{2,45})\)\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\)/g;
+            const pHeaders = [];
+            let pm;
+            while ((pm = progHeaderRx.exec(text)) !== null) {
+              pHeaders.push({ name: pm[1].trim(), start: pm.index, bodyStart: pm.index + pm[0].length });
+            }
+            if (pHeaders.length >= 2) {
+              for (let i = 0; i < pHeaders.length; i++) {
+                const segEnd = i + 1 < pHeaders.length ? pHeaders[i + 1].start : text.length;
+                const segBody = text.slice(pHeaders[i].bodyStart, segEnd).trim();
+                const segBytes = calcNeisBytes(segBody);
+                if (segBytes > effMeta.maxBytes) {
+                  addIssue("ERR", "STYLE_CHAR", "R21", `자유학기 프로그램별 최대 바이트 초과 (${pHeaders[i].name}: ${segBytes.toLocaleString()} / ${effMeta.maxBytes.toLocaleString()} Bytes)`, pHeaders[i].name,
+                    `자유학기 '${pHeaders[i].name}' 프로그램 특기사항이 최대 입력 한도(${effMeta.maxChars}자 / ${effMeta.maxBytes}바이트)를 ${segBytes - effMeta.maxBytes}바이트 초과했습니다.`,
+                    "해당 프로그램 특기사항을 핵심 활동 위주로 압축하여 1,500바이트 이내로 조정하세요.", "2026 나이스 입력 기준");
+                }
+              }
+              return;
+            }
+          }
           const bytes = calcNeisBytes(text);
           if (bytes > effMeta.maxBytes) {
             addIssue("ERR", "STYLE_CHAR", "R21", `입력 가능 최대 바이트 초과 (${bytes.toLocaleString()} / ${effMeta.maxBytes.toLocaleString()} Bytes)`, "",
@@ -4858,9 +5007,20 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         if (rowType.includes("수상") || awardName.includes("상")) {
           const expectedOrg = `${APP_CONFIG.schoolName}장`;
           if (orgOrHours && orgOrHours !== expectedOrg) {
-            addIssue("ERR", "SECTION_RULE", "R18", "수상경력 수여기관 오류 (본교 학교장 외 기관 입력 불가)", orgOrHours,
-              `수상경력은 교내상만 입력 가능하며 수여기관은 '${expectedOrg}'이어야 합니다 (현재 입력값: '${orgOrHours}').`,
-              `수여기관을 '${expectedOrg}'으로 수정하거나 교외상·타교 명칭인 경우 확인 후 정정하세요.`, "학교생활기록부 체크리스트 p.1");
+            const prevSchools = Array.isArray(rowMeta.prevMiddleSchools) ? rowMeta.prevMiddleSchools : [];
+            const isVerifiedTransferOrg = prevSchools.some(sch => orgOrHours === `${sch}장` || orgOrHours === sch);
+            const hasAcademicSheet = Boolean(rowMeta.hasAcademicRecSheet);
+            if (!isVerifiedTransferOrg) {
+              if (!hasAcademicSheet && /[가-힣A-Za-z0-9]+중학교장$/.test(orgOrHours)) {
+                addIssue("WARN", "SECTION_RULE", "R18", "타 중학교장 수상경력 확인 (전입생 이전 재적교 여부 점검)", orgOrHours,
+                  `수여기관이 본교('${expectedOrg}')가 아닌 '${orgOrHours}'로 기재되어 있습니다. 전입생의 이전 재적 중학교 교내상이라면 정상이며, 03_학적사항 파일을 함께 불러오면 자동 대조됩니다.`,
+                  `해당 학생의 학적사항(전입 이전 중학교)과 일치하는지 확인하고, 오기재인 경우 '${expectedOrg}'으로 수정하세요.`, "학교생활기록부 체크리스트 p.1");
+              } else {
+                addIssue("ERR", "SECTION_RULE", "R18", "수상경력 수여기관 오류 (본교 학교장 외 기관 입력 불가)", orgOrHours,
+                  `수상경력은 교내상(전입생 이전 재적 중학교 포함)만 입력 가능하며 수여기관은 '${expectedOrg}'이어야 합니다 (현재 입력값: '${orgOrHours}').`,
+                  `수여기관을 '${expectedOrg}'으로 수정하거나 교외상·타교 오기재인 경우 확인 후 정정하세요.`, "학교생활기록부 체크리스트 p.1");
+              }
+            }
           }
           if (awardName.includes("교과우수상") && text !== "수강자") {
             addIssue("ERR", "SECTION_RULE", "R18", "교과우수상 참가대상 표기 오류 ('수강자'로만 표기)", text,
@@ -4952,23 +5112,97 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             "정기간행물(ISSN이 부여된 잡지, 월간지 등)은 독서활동상황에 입력할 수 없으며 ISBN에 등록된 도서만 입력 가능합니다.",
             "해당 정기간행물을 삭제하고 ISBN 등록 도서인지 확인하세요.", "2026 기재요령 p.119");
         }
-        // 3. 쉼표(,) 기준으로 개별 도서 분리 후 '도서명(저자)' 괄호 형식 및 중복 도서 점검
-        const books = text.split(/\)\s*,\s*/).map((b, idx, arr) => idx < arr.length - 1 ? b + ")" : b.trim()).filter(Boolean);
-        // 만약 괄호 없이 쉼표로 구분된 도서가 있는지도 확인
-        const rawCommaParts = text.split(",").map(s => s.trim()).filter(Boolean);
-        for (const part of rawCommaParts) {
-          if (!part.includes("(") && !part.includes(")")) {
-            addIssue("ERR", "ATTEND_READ", "R16", `독서활동상황 '도서명(저자)' 괄호/저자 누락: '${part}'`, part,
-              `'${part}' 항목에 '(저자)' 표기가 누락되었습니다. 모든 도서는 '도서명(저자)' 형식으로 입력해야 합니다.`,
-              `'${part}(저자명)' 형식으로 저자 정보를 추가하세요.`, "2026 기재요령 p.119");
+        // 3. 괄호 깊이·따옴표를 보존하며 개별 도서('도서명(저자)') 분리 후 형식 및 중복 도서 정밀 점검
+        //    - 공저자 쉼표 '팩트풀니스(한스 로슬링, 올라 로슬링)' 및 도서명 내 쉼표 '왜요, 그 말이 어때서요?(김청연)', "'키메라의 땅1,2'(베르나르 베르베르)" 오탐 완전 방지
+        const books = [];
+        {
+          let buf = "";
+          let depth = 0;
+          let inSingle = false;
+          let inDouble = false;
+          for (let ci = 0; ci < text.length; ci++) {
+            const ch = text[ci];
+            if (ch === "'" && !inDouble) inSingle = !inSingle;
+            else if (ch === '"' && !inSingle) inDouble = !inDouble;
+            else if (!inSingle && !inDouble) {
+              if (ch === "(") depth++;
+              else if (ch === ")" && depth > 0) depth--;
+            }
+            if (ch === "," && depth === 0 && !inSingle && !inDouble) {
+              if (buf.trimEnd().endsWith(")")) {
+                books.push(buf.trim());
+                buf = "";
+                continue;
+              }
+            }
+            buf += ch;
           }
+          if (buf.trim()) books.push(buf.trim());
         }
+
         const seenBooks = new Set();
-        for (const b of books) {
-          const norm = b.replace(/\s+/g, "");
+        const splitTopLevelCommas = (entryStr) => {
+          const parts = [];
+          let b = "", d = 0, sq = false, dq = false;
+          for (let ci = 0; ci < entryStr.length; ci++) {
+            const ch = entryStr[ci];
+            if (ch === "'" && !dq) sq = !sq;
+            else if (ch === '"' && !sq) dq = !dq;
+            else if (!sq && !dq) {
+              if (ch === "(") d++;
+              else if (ch === ")" && d > 0) d--;
+            }
+            if (ch === "," && d === 0 && !sq && !dq) {
+              parts.push(b.trim());
+              b = "";
+            } else {
+              b += ch;
+            }
+          }
+          if (b.trim()) parts.push(b.trim());
+          return parts;
+        };
+
+        for (const rawEntry of books) {
+          const entry = rawEntry.trim();
+          if (!entry) continue;
+          // 끝부분에 '(저자)' 괄호가 아예 없거나 저자명이 빈 경우 → 명백한 형식 오류(ERR)
+          const authorEndM = entry.match(/\(([^()]*)\)\s*\.?$/);
+          if (!authorEndM) {
+            addIssue("ERR", "ATTEND_READ", "R16", `독서활동상황 '도서명(저자)' 괄호/저자 누락: '${entry}'`, entry,
+              `'${entry}' 항목에 '(저자)' 표기가 누락되었습니다. 모든 도서는 '도서명(저자)' 형식으로 입력해야 합니다.`,
+              `'${entry}(저자명)' 형식으로 저자 정보를 추가하세요.`, "2026 기재요령 p.119");
+            continue;
+          }
+          if (!authorEndM[1].trim()) {
+            addIssue("ERR", "ATTEND_READ", "R16", `독서활동상황 저자명 공란 오류: '${entry}'`, entry,
+              `'${entry}' 항목의 괄호 안에 저자명이 비어 있습니다.`,
+              `'도서명(저자명)' 형식으로 저자 정보를 정확히 입력하세요.`, "2026 기재요령 p.119");
+          }
+
+          // '저자 누락 도서, 다음 도서(저자)' 패턴(예: '데미안, 이기적 유전자(리처드 도킨스)') vs '도서명 내부 쉼표'(예: '왜요, 그 말이 어때서요?(김청연)') 정밀 판별
+          const topParts = splitTopLevelCommas(entry);
+          let canonicalBook = entry;
+          if (topParts.length >= 2) {
+            const lastBookPart = topParts[topParts.length - 1];
+            const lastNorm = lastBookPart.replace(/\s+/g, "");
+            if (seenBooks.has(lastNorm)) {
+              // 뒷부분이 이미 기록된 도서와 동일하면 앞부분(들)은 명백히 저자 누락된 별도 도서
+              for (let pi = 0; pi < topParts.length - 1; pi++) {
+                const miss = topParts[pi];
+                if (!miss) continue;
+                addIssue("ERR", "ATTEND_READ", "R16", `독서활동상황 '도서명(저자)' 괄호/저자 누락: '${miss}'`, miss,
+                  `'${miss}' 항목에 '(저자)' 표기가 누락되었습니다. 모든 도서는 '도서명(저자)' 형식으로 입력해야 합니다.`,
+                  `'${miss}(저자명)' 형식으로 저자 정보를 추가하세요.`, "2026 기재요령 p.119");
+              }
+              canonicalBook = lastBookPart;
+            }
+          }
+
+          const norm = canonicalBook.replace(/\s+/g, "");
           if (seenBooks.has(norm)) {
-            addIssue("ERR", "ATTEND_READ", "R16", `동일 학생 내 중복 도서 입력 검출: '${b}'`, b,
-              `한 학생의 독서활동상황에 '${b}' 도서가 중복 입력되어 있습니다 (동일 학기/학년 내 중복 입력 금지).`,
+            addIssue("ERR", "ATTEND_READ", "R16", `동일 학생 내 중복 도서 입력 검출: '${canonicalBook}'`, canonicalBook,
+              `한 학생의 독서활동상황에 '${canonicalBook}' 도서가 중복 입력되어 있습니다 (동일 학기/학년 내 중복 입력 금지).`,
               "중복 입력된 도서를 1건만 남기고 삭제하세요.", "2026 기재요령 p.120");
           }
           seenBooks.add(norm);
@@ -5043,8 +5277,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
       }
 
-      // [R03] 공인어학시험 및 자격증·인증·급수
-      const certRx = /\b(TOEIC|TOEFL|TEPS|HSK|JPT|JLPT|DELF|DALF|DELE|OPIc|TEPS|ITQ|GTQ|COS\s*Pro|MOS|ICD)\b|토익|토플|텝스|오픽|한자능력검정[가-힣]*|한자\s*[0-9]+급|한국사능력검정[가-힣]*|컴퓨터활용능력|워드프로세서|자격증|인증시험|[0-9]+급\s*자격/gi;
+      // [R03] 공인어학시험 및 자격증·인증·급수 ('지오픽스' 등 일반 교구·어휘 오탐 차단)
+      const certRx = /\b(TOEIC|TOEFL|TEPS|HSK|JPT|JLPT|DELF|DALF|DELE|OPIc|ITQ|GTQ|COS\s*Pro|MOS|ICD)\b|(?<![가-힣])(?:토익|토플|텝스|오픽)(?=(?:[은는이가을를에의도만과와로]|성적|점수|시험|등급|레벨|[^가-힣]|$))|한자능력검정[가-힣]*|한자\s*[0-9]+급|한국사능력검정[가-힣]*|컴퓨터활용능력|워드프로세서|자격증|인증시험|[0-9]+급\s*자격/gi;
       while ((match = certRx.exec(text)) !== null) {
         const w = match[0];
         addIssue("ERR", "PROHIBITED", "R03", `공인어학성적·자격증·인증시험 기재 금지: '${w}'`, w,
@@ -5079,16 +5313,32 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           `'${w}' 문구를 즉시 삭제하세요.`, "2026 기재요령 p.18~19");
       }
 
-      // [R07] 구체적 대학명·기관명·기업명·강사명 검출 (교육청 화이트리스트, 일반명사 시설명, 진로희망 직업명 '~연구원' 예외 반영)
+      // [R07] 구체적 대학명·기관명·기업명·강사명 검출 (교육청 화이트리스트, 일반명사 시설명, 교내 동아리명, 직업명 '~연구원', '애플리케이션'/'자동재단실' 오탐 완전 차단)
       const genericFacilityNounRx = /^(?:(?:지역|시립|구립|군립|공립|마을|공공)\s*)?(?:(?:노인|사회|종합사회|장애인|아동|청소년|가족|노인종합|장애인종합)?복지관|(?:역사|자연사|민속|과학|화폐|해양|전쟁|농업|철도|기후|생태|향토|어린이)?박물관|(?:현대|근현대|어린이)?미술관|(?:자연|해양|천문|기초|우주|생태|어린이)?과학관|청소년수련관|보건소|(?:시민|구민|군민)?문화회관)$/;
-      const orgRx = /[가-힣A-Za-z0-9]+(대학교|대학원|과학기술원|연구소|연구원|재단|협회|학회|박물관|미술관|과학관|문화회관|청소년수련관|복지관|보건소)|삼성전자|삼성그룹|삼성물산|삼성생명|삼성(?=\s*(?:멘토링|아카데미|캠프|재단|장학|견학|방문|특강))|현대자동차|현대그룹|현대중공업|현대모비스|LG전자|LG화학|LG그룹|SK하이닉스|SK텔레콤|카카오|네이버|구글|애플|마이크로소프트|\(주\)[가-힣A-Za-z0-9]+|주식회사\s*[가-힣A-Za-z0-9]+/g;
+      const clubHeaderNamesSet = (role === "CHANG_CLUB")
+        ? new Set(extractClubSegments(text, subjectOrArea).map(s => s.clubName.replace(/\s+/g, "")))
+        : new Set();
+      const orgRx = /[가-힣A-Za-z0-9]+(대학교|대학원|과학기술원|연구소|연구원|재단|협회|학회|박물관|미술관|과학관|문화회관|청소년수련관|복지관|보건소)|삼성전자|삼성그룹|삼성물산|삼성생명|삼성(?=\s*(?:멘토링|아카데미|캠프|재단|장학|견학|방문|특강))|현대자동차|현대그룹|현대중공업|현대모비스|LG전자|LG화학|LG그룹|SK하이닉스|SK텔레콤|카카오|네이버|구글|애플(?!리|파이|망고|민트|주스|사이다)|마이크로소프트|\(주\)[가-힣A-Za-z0-9]+|주식회사\s*[가-힣A-Za-z0-9]+/g;
       while ((match = orgRx.exec(text)) !== null) {
         const w = match[0].trim();
-        // 화이트리스트 체크 (교육청 직속기관 + 본교명 + 기재요령 권장 일반명사 시설명 + 진로희망분야 직업명)
+        const afterW = text.slice(match.index + match[0].length, match.index + match[0].length + 14);
+        const beforeW = text.slice(Math.max(0, match.index - 14), match.index);
+        // 화이트리스트 체크
         const isJobTitleInHope = (role === "CAREER_HOPE" && w.endsWith("연구원"));
+        // 직업체험/진로탐색 맥락의 직업명 '~연구원' (단, '국립·한국·서울·시립·국가' 기관 접두어이거나 '~연구원에서/방문/견학' 기관 장소 용법은 계속 검출)
+        const isOfficialInstitutePrefix = /^(?:국립|한국|서울|시립|도립|국가|중앙|대한|국제|경기도|부산|대구|인천|광주|대전|울산|삼성|현대|LG|SK)/.test(w);
+        const isOrgLocationUsage = /^\s*(?:에서|에\s*(?:방문|견학|다녀|참여)|으로\s*(?:견학|방문))/.test(afterW);
+        const isCareerJobTitle = w.endsWith("연구원") && !isOfficialInstitutePrefix && !isOrgLocationUsage && (
+          /^\s*(?:체험|직업|역할|업무|활동|분야|의\s*(?:주요|역할|업무|직업)|[은는이가을를과와,·]\s*(?:조색원|디자이너|매니저|엔지니어|개발자|교수|과학자|전문가|되|꿈|희망))/.test(afterW) ||
+          /(?:화장품|신약|식품|바이오|인공지능|로봇|반도체|생명공학|화학|유전|소프트웨어|소재|개발)\s*$/.test(beforeW + w.replace(/연구원$/, ""))
+        );
+        // 봉제/패션 '자동재단실·원단재단' 등 '재단(裁斷)' 일반어 제외
+        const isFabricCutting = w.endsWith("재단") && (/(?:자동|원단|옷감|천|수동|레이저|기계)재단$/.test(w) || /^(?:실|기|사|법|가위|선|하|해|한)/.test(afterW));
+        // 교내 정규동아리 괄호 헤더명 자체(예: '(감성취미연구소)') 제외
+        const isOwnClubHeader = role === "CHANG_CLUB" && clubHeaderNamesSet.has(w.replace(/\s+/g, "")) && /\(\s*$/.test(beforeW) && /^\s*\)/.test(afterW);
         const isOwnSchool = Boolean(APP_CONFIG.schoolName && w === APP_CONFIG.schoolName);
         const isGenericFacility = genericFacilityNounRx.test(w);
-        const isWhitelisted = isJobTitleInHope || isOwnSchool || isGenericFacility || ALLOWED_ORG_WHITELIST.some(allow => w.includes(allow) || text.includes(`서울특별시교육청 ${w}`) || text.includes(`교육청 ${w}`));
+        const isWhitelisted = isJobTitleInHope || isCareerJobTitle || isFabricCutting || isOwnClubHeader || isOwnSchool || isGenericFacility || ALLOWED_ORG_WHITELIST.some(allow => w.includes(allow) || text.includes(`서울특별시교육청 ${w}`) || text.includes(`교육청 ${w}`));
         if (!isWhitelisted) {
           addIssue("ERR", "PROHIBITED", "R07", `구체적 대학명·기관명·기업명 기재 금지: '${w}'`, w,
             "교육부 및 시도교육청(직속기관 포함) 이외의 구체적인 대학교명, 기업명, 기관명, 재단/협회명은 생기부 서술란에 입력할 수 없습니다.",
@@ -5177,11 +5427,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           let vpM;
           while ((vpM = vpRx.exec(text)) !== null) {
             const fullVp = vpM[0].trim();
-            const beforeVp = text.slice(Math.max(0, vpM.index - 18), vpM.index);
-            const afterVp = text.slice(vpM.index + vpM[0].length, vpM.index + vpM[0].length + 6);
+            const beforeVp = text.slice(Math.max(0, vpM.index - 22), vpM.index);
+            const afterVp = text.slice(vpM.index + vpM[0].length, vpM.index + vpM[0].length + 8);
             const isExplicitClassVp = Boolean(vpM[2]) || Boolean(vpM[1]); // '학급 부회장' 또는 '1학기/2학기 부회장'
-            const hasSchoolwidePrefix = /(?:전교|학생\s*자치회|학생회|자치회)\s*(?:회장\s*[·,/및]\s*)?$/.test(beforeVp);
-            const isGeneralElection = !isExplicitClassVp && /^\s*선거/.test(afterVp);
+            const hasSchoolwidePrefix = /(?:전교(?:\s*학생(?:자치)?(?:회)?)?|학생\s*자치회|학생회|자치회)\s*(?:회장\s*[·,/및]\s*)?$/.test(beforeVp);
+            const isGeneralElection = !isExplicitClassVp && /^\s*(?:선거|후보|선출|투표|공약|출마)/.test(afterVp);
             if (isExplicitClassVp || (!hasSchoolwidePrefix && !isGeneralElection)) {
               addIssue("ERR", "ATTEND_READ", "R13", `본교 미운영 직책('${fullVp}') 오기재 (본교는 학급 회장 남1·여1만 선출, 학급 부회장 없음)`, fullVp,
                 "본교는 학기별로 학급 회장 2명(남 1명, 여 1명)만 선출하며 '학급 부회장' 직책은 선출하지 않습니다. '학급 회장'의 오기재이거나 '전교부회장(1년 단위)'의 '전교' 표기 누락인지 확인하세요.",
@@ -5189,18 +5439,26 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             }
           }
         }
-        const dateRangeRx = /\(?\s*(202[0-9]\.[0-9]{2}\.[0-9]{2}\.?)\s*[-~]\s*(202[0-9]\.[0-9]{2}\.[0-9]{2}\.?)\s*\)?/g;
+        const dateRangeRx = /\(?\s*(202[0-9]\.[0-9]{1,2}\.[0-9]{1,2}\.?)\s*[-~]\s*(202[0-9]\.[0-9]{1,2}\.[0-9]{1,2}\.?)\s*\)?/g;
         let hasDateRange = false;
         while ((match = dateRangeRx.exec(text)) !== null) {
           hasDateRange = true;
           const fullPeriod = match[0];
-          let d1 = match[1].endsWith(".") ? match[1] : match[1] + ".";
-          let d2 = match[2].endsWith(".") ? match[2] : match[2] + ".";
-          const normPeriod = `${d1}-${d2}`;
+          const padDateDot = (raw) => {
+            const parts = raw.replace(/\.$/, "").split(".");
+            if (parts.length !== 3) return raw.endsWith(".") ? raw : raw + ".";
+            return `${parts[0]}.${parts[1].padStart(2, "0")}.${parts[2].padStart(2, "0")}.`;
+          };
+          const d1Raw = match[1].endsWith(".") ? match[1] : match[1] + ".";
+          const d2Raw = match[2].endsWith(".") ? match[2] : match[2] + ".";
+          const d1Pad = padDateDot(d1Raw);
+          const d2Pad = padDateDot(d2Raw);
+          const hasSingleDigitDate = (d1Raw !== d1Pad) || (d2Raw !== d2Pad);
+          const normPeriod = `${d1Pad}-${d2Pad}`;
           // 연도 역전 오타 검사 (예: 2026.08.10.-2026.02.28.)
-          if (d1 > d2) {
+          if (d1Pad > d2Pad) {
             addIssue("ERR", "ATTEND_READ", "R13", `임원 재임기간 종료일 연도 오타 검출: '${fullPeriod}'`, fullPeriod,
-              `재임 시작일(${d1})보다 종료일(${d2})이 앞섭니다! 2027년을 2026년으로 잘못 입력한 학년말 최다 빈출 오타입니다.`,
+              `재임 시작일(${d1Pad})보다 종료일(${d2Pad})이 앞섭니다! 2027년을 2026년으로 잘못 입력한 학년말 최다 빈출 오타입니다.`,
               `3학년 2학기는 '(${APP_CONFIG.term2G3})', 1·2학년 2학기는 '(${APP_CONFIG.term2G12})'로 수정하세요.`, "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
           } else {
             const beforeCtx = text.slice(Math.max(0, match.index - 28), match.index);
@@ -5210,26 +5468,26 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               return pos;
             };
             const classPos = lastMatchPos(/학급\s*(?:부)?회장/g, beforeCtx);
-            const schoolwidePos = lastMatchPos(/(?:전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장|학생(?:자치)?회?\s*(?:부)?회장)/g, beforeCtx);
+            const schoolwidePos = lastMatchPos(/(?:전교\s*(?:학생(?:자치)?(?:회)?\s*)?(?:부)?회장|학생(?:자치)?회\s*(?:부)?회장)/g, beforeCtx);
             const isSchoolwideOfficer = schoolwidePos >= 0 && schoolwidePos > classPos;
             if (isSchoolwideOfficer) {
               const validSchoolwide = [APP_CONFIG.yearG12, APP_CONFIG.yearG3];
-              if (!validSchoolwide.includes(normPeriod)) {
-                addIssue("WARN", "ATTEND_READ", "R13", `전교회장·부회장 재임기간(1년 단위) 기준일과 다름: '${fullPeriod}'`, fullPeriod,
-                  `전교회장·전교부회장은 1년 단위로 기재합니다: 1·2학년(${APP_CONFIG.yearG12}), 3학년(${APP_CONFIG.yearG3}). (중도 사임 등 예외 시 실제 기간 인정)`,
-                  "전교회장·전교부회장 재임기간(2026.03.01.~종료일)과 마침표(.) 형식을 확인하세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+              if (!validSchoolwide.includes(normPeriod) || hasSingleDigitDate) {
+                addIssue("WARN", "ATTEND_READ", "R13", `전교회장·부회장 재임기간(1년 단위) 기준일·표기 확인: '${fullPeriod}'`, fullPeriod,
+                  `전교회장·전교부회장은 1년 단위로 YYYY.MM.DD.-YYYY.MM.DD. 형식에 맞춰 기재합니다: 1·2학년(${APP_CONFIG.yearG12}), 3학년(${APP_CONFIG.yearG3}). (중도 사임 등 예외 시 실제 기간 인정)`,
+                  "전교회장·전교부회장 재임기간(2026.03.01.~종료일)과 두 자리 월·일 및 마침표(.) 형식을 확인하세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
               }
             } else {
               const validClass = [APP_CONFIG.term1, APP_CONFIG.term2G12, APP_CONFIG.term2G3];
-              if (!validClass.includes(normPeriod)) {
-                addIssue("WARN", "ATTEND_READ", "R13", `학급회장 재임기간(학기 단위) 기준일과 다름: '${fullPeriod}'`, fullPeriod,
-                  `학급 회장(남 1명·여 1명)은 학기 단위로 기재합니다: 1학기(${APP_CONFIG.term1}), 2학기 1·2학년(${APP_CONFIG.term2G12}), 2학기 3학년(${APP_CONFIG.term2G3}). ※ 1년 단위(${APP_CONFIG.yearG12} / ${APP_CONFIG.yearG3})는 전교회장·전교부회장만 해당 (전출입·중도 사임은 예외 인정)`,
-                  "전교회장·전교부회장(1년 단위) 또는 전출입 예외가 아니라면 학기 단위 기준 재임기간을 일치시키세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+              if (!validClass.includes(normPeriod) || hasSingleDigitDate) {
+                addIssue("WARN", "ATTEND_READ", "R13", `학급회장 재임기간(학기 단위) 기준일·표기 확인: '${fullPeriod}'`, fullPeriod,
+                  `학급 회장(남 1명·여 1명)은 학기 단위로 YYYY.MM.DD.-YYYY.MM.DD. 형식에 맞춰 기재합니다: 1학기(${APP_CONFIG.term1}), 2학기 1·2학년(${APP_CONFIG.term2G12}), 2학기 3학년(${APP_CONFIG.term2G3}).${hasSingleDigitDate ? " (월·일은 두 자리 예: 03.01. 권장)" : ""}`,
+                  "전교회장·전교부회장(1년 단위) 또는 전출입 예외가 아니라면 학기 단위 기준 재임기간과 두 자리 월·일 형식을 일치시키세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
               }
             }
           }
         }
-        const officerActRx = /(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장|학생(?:자치)?회?\s*(?:부)?회장)(?!\s*(?:[·,/및]\s*(?:전교\s*)?(?:부)?회장\s*)?선거)/;
+        const officerActRx = /(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?(?:회)?\s*)?(?:부)?회장|학생(?:자치)?회\s*(?:부)?회장)(?!\s*(?:[·,/및]\s*(?:전교\s*)?(?:부)?회장\s*)?(?:선거|후보|선출|투표|공약|출마))/;
         if (officerActRx.test(text) && !hasDateRange) {
           const m = text.match(officerActRx)[0];
           const samplePeriod = /전교|학생/.test(m) ? APP_CONFIG.yearG12 : APP_CONFIG.term1;
@@ -5239,7 +5497,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
       }
 
-      // [R14] 창체-동아리활동 자율동아리 30자 초과 및 정성평가 점검 (정규동아리와 병합된 셀에서도 자율동아리 세그먼트만 정밀 분리 검사)
+      // [R14] 창체-동아리활동 자율동아리 30자 초과 및 정성평가 점검 (정규동아리와 병합된 셀 및 '(동아리명 : 자율동아리)' 형식 완벽 대응)
       if (role === "CHANG_CLUB" && text.includes("자율동아리")) {
         const clubSegs = extractClubSegments(text, subjectOrArea);
         const autoSegs = clubSegs.filter(seg => seg.clubName.includes("자율동아리") || seg.segText.includes("자율동아리"));
@@ -5253,13 +5511,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             introBody = wrappedColonM[1].trim();
           } else {
             introBody = introBody
-              .replace(/^(?:\(\s*자율동아리\s*\)\s*(?:\(\s*[^()\r\n]{1,35}\s*\))?(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?|\(\s*자율동아리\s*[:：\-]?\s*[^()\r\n]{1,35}\)|\[\s*자율동아리[^\]]*\]|자율동아리\s*\(\s*[^()\r\n]{1,35}\s*\)|자율동아리\s*[:：\-]?)\s*/, "")
+              .replace(/^(?:\(\s*[^()\r\n]{1,35}\s*[:：\-]\s*자율동아리\s*\)(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?|\(\s*자율동아리\s*\)\s*(?:\(\s*[^()\r\n]{1,35}\s*\))?(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?|\(\s*자율동아리\s*[:：\-]?\s*[^()\r\n]{1,35}\)|\[\s*자율동아리[^\]]*\]|자율동아리\s*\(\s*[^()\r\n]{1,35}\s*\)|자율동아리\s*[:：\-]?)\s*/, "")
               .trim();
           }
           if (introBody.length > 30) {
             addIssue("ERR", "SECTION_RULE", "R14", `자율동아리 기재 분량(30자 이내 간단 소개) 초과 (${introBody.length}자)`, segRaw.length <= 60 ? segRaw : "자율동아리",
               `자율동아리는 동아리명과 간단한 소개(30자 이내)만 입력 가능하며, 현재 동아리 소개 본문이 ${introBody.length}자입니다.`,
-              "예: '(자율동아리)(코딩탐구반) 파이썬 기초 문법 및 알고리즘을 탐구하는 동아리'와 같이 소개 문구를 30자 이내로 축소하세요.", "2026 기재요령 p.66");
+              "예: '(동아리명 : 자율동아리) 파이썬 기초 문법 및 알고리즘을 탐구하는 동아리'와 같이 소개 문구를 30자 이내로 축소하세요.", "2026 기재요령 p.66");
           } else if (autoQualRx.test(introBody)) {
             const qm = introBody.match(autoQualRx)[0];
             addIssue("ERR", "SECTION_RULE", "R14", `자율동아리 개별 활동 실적·정성평가('${qm}') 기재 금지`, qm,
@@ -5383,8 +5641,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         // 3) 평서형 종결어미 검사
         const sents = text.split(/(?<=[.?!])\s+|\n+/).map(s => s.trim()).filter(Boolean);
         for (const s of sents) {
-          if (/(하였다|했다|한다|이다|있다|없다|같다|보인다|느꼈다|배웠다|참여했다|우수하다|뛰어나다|탁월하다|성실하다|바란다|기대된다|요|니다|까)\s*[.?!]?$/.test(s)) {
-            const badEnd = s.match(/([가-힣]+(?:다|요|까))\s*[.?!]?$/)[0];
+          if (/(하였다|했다|한다|이다|있다|없다|같다|보인다|느꼈다|배웠다|참여했다|우수하다|뛰어나다|탁월하다|성실하다|바란다|기대된다|[가-힣]+요|니다|[가-힣]+까)\s*[.?!]?$/.test(s)) {
+            const badEndMatch = s.match(/([가-힣]+(?:다|요|까))\s*[.?!]?$/);
+            if (!badEndMatch) continue;
+            const badEnd = badEndMatch[0];
             addIssue("INFO", "STYLE_CHAR", "R21", `명사형 종결어미 미준수: '...${badEnd}'`, badEnd,
               "학교생활기록부 서술형 항목은 명사형 종결어미('~함.', '~임.', '~음.', '~보임.', '~기름.', '~발휘함.')로 끝맺어야 합니다.",
               `'${badEnd}' 부분을 '~함.', '~임.', '~우수함.' 등 명사형 종결어미로 수정하세요.`, "2026 기재요령 p.23");
@@ -5587,9 +5847,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
 
     function runFullWorkbookValidation() {
-      // 0단계: 전체 시트 통합 학급 학생 명렬표(번호 -> {num, name, grade, cls}) 및 전체 한글 성명 수집
+      // 0단계: 전체 시트 통합 학급 학생 명렬표(번호 -> {num, name, grade, cls}), 이전 재적 중학교(03_학적사항), 전체 한글 성명 수집
       const globalRosterMap = new Map();
       const globalKoreanNamesSet = new Set();
+      const studentPrevSchoolsMap = new Map(); // numStr -> Set of middle school names
+      let hasAcademicRecSheet = false;
 
       for (const sheet of WORKBOOK_STATE.sheets) {
         const hdr = sheet.rawRows[sheet.headerRowIdx] || [];
@@ -5600,6 +5862,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const colClsNum = findCol(/^(반\/번호|반-번호|반·번호|학급\/번호|학반\/번호|반번호)$/);
         const colName  = findCol(/^(성명|학생성명|학생명|학생이름|이름)$/);
         const colSex   = findCol(/^(성별|남녀)$/);
+        const colAcad  = findCol(/학적사항/);
+        if (colAcad >= 0 || sheet.name.includes("학적사항")) hasAcademicRecSheet = true;
 
         for (let r = sheet.headerRowIdx + 1; r < sheet.rawRows.length; r++) {
           const row = sheet.rawRows[r] || [];
@@ -5619,6 +5883,14 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               globalRosterMap.set(numInt, { num: numStr, numInt, name: nmStr, grade: grStr, cls: clStr, gender: sxStr });
             } else if (sxStr && !globalRosterMap.get(numInt).gender) {
               globalRosterMap.get(numInt).gender = sxStr;
+            }
+          }
+          if (colAcad >= 0 && numStr && /^\d+$/.test(numStr)) {
+            const acadTxt = String(row[colAcad] || "").trim();
+            const schMatches = acadTxt.match(/[가-힣A-Za-z0-9]+중학교/g) || [];
+            for (const sch of schMatches) {
+              if (!studentPrevSchoolsMap.has(numStr)) studentPrevSchoolsMap.set(numStr, new Set());
+              studentPrevSchoolsMap.get(numStr).add(sch);
             }
           }
         }
@@ -5739,7 +6011,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             classHours: colClsH >= 0 ? parseFloat(row[colClsH] || "0") || 0 : 0,
             rowType: colType >= 0 ? row[colType] : "",
             awardOrgOrHours: colOrg >= 0 ? row[colOrg] : "",
-            careerHope: colHope >= 0 ? row[colHope] : ""
+            careerHope: colHope >= 0 ? row[colHope] : "",
+            prevMiddleSchools: num && studentPrevSchoolsMap.has(num) ? Array.from(studentPrevSchoolsMap.get(num)) : [],
+            hasAcademicRecSheet: hasAcademicRecSheet
           };
 
           for (const mapItem of sheet.colMappings) {
@@ -5796,7 +6070,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
         for (const rec of records) {
           if (rec.role === "CHANG_AUTONOMOUS" && rec.text) {
-            const roleRx = /(?:(1학기|2학기)\s*)?(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?회?\s*)?(?:부)?회장)(?!\s*(?:[·,/및]\s*(?:전교\s*)?(?:부)?회장\s*)?선거)/g;
+            const roleRx = /(?:(1학기|2학기)\s*)?(학급\s*회장|학급\s*부회장|전교\s*(?:학생(?:자치)?(?:회)?\s*)?(?:부)?회장)(?!\s*(?:[·,/및]\s*(?:전교\s*)?(?:부)?회장\s*)?(?:선거|후보|선출|투표|공약|출마))/g;
             let m;
             while ((m = roleRx.exec(rec.text)) !== null) {
               const semPart = m[1] || "";
@@ -5804,9 +6078,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               const isSchoolwide = rawTitle.startsWith("전교");
               if (!isSchoolwide && !semPart) continue; // 학기 미표기 학급임원은 개별 R13 규칙에서 점검
               if (!isSchoolwide && rawTitle.includes("부회장") && !APP_CONFIG.allowClassVicePresident) continue; // 본교 미운영 직책은 개별 R13에서 이미 ERR 처리
+              const canonClassTitle = rawTitle.includes("부회장") ? "학급 부회장" : "학급 회장";
               const normTitle = isSchoolwide
                 ? (rawTitle.includes("부회장") ? "전교부회장" : "전교회장")
-                : `${semPart} ${rawTitle}`;
+                : `${semPart} ${canonClassTitle}`;
               if (!officerRoleMap.has(normTitle)) officerRoleMap.set(normTitle, []);
               if (!officerRoleMap.get(normTitle).some(x => x.rec === rec)) {
                 officerRoleMap.get(normTitle).push({ rec, matched: m[0] });
@@ -5815,7 +6090,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           }
         }
         for (const [normRole, items] of officerRoleMap.entries()) {
-          const isClassPresident = normRole.endsWith("학급 회장");
+          const isClassPresident = /학급\s*회장$/.test(normRole);
           const isVice = normRole.includes("부회장");
           const maxAllowed = isClassPresident
             ? (APP_CONFIG.classPresidentQuota || 2)
@@ -8055,28 +8330,33 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const trimmed = String(text || "").trim();
       if (!trimmed) return [];
 
-      // (동아리명)(34시간), (자율동아리)(코딩탐구반), (자율동아리:코딩탐구반), 자율동아리(코딩탐구반: 소개), [동아리명] 모두 정밀 인식
-      const headerRx = /(?:\(\s*(자율동아리|학교스포츠클럽)\s*\)\s*(?:\(\s*([^()\r\n]{2,40})\s*\))?(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?|(자율동아리)\s*\(\s*([^():：\r\n]{2,35})(?=\s*[:：\-]|\s*\))|(\(([^()\r\n]{2,40})\)|\[([^\[\]\r\n]{2,40})\])(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?)/g;
+      // (동아리명 : 자율동아리), (동아리명)(34시간), (자율동아리)(코딩탐구반), (자율동아리:코딩탐구반), 자율동아리(코딩탐구반: 소개), [동아리명] 모두 정밀 인식
+      const headerRx = /(?:\(\s*([^():：\r\n]{2,35})\s*[:：\-]\s*(자율동아리)\s*\)(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?|\(\s*(자율동아리|학교스포츠클럽)\s*\)\s*(?:\(\s*([^()\r\n]{2,40})\s*\))?(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?|(자율동아리)\s*\(\s*([^():：\r\n]{2,35})(?=\s*[:：\-]|\s*\))|(\(([^()\r\n]{2,40})\)|\[([^\[\]\r\n]{2,40})\])(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?)/g;
       const headers = [];
       let m;
       while ((m = headerRx.exec(trimmed)) !== null) {
         const before = trimmed.slice(0, m.index);
+        const isExplicitAutoClub = Boolean(m[2] || m[3] === "자율동아리" || m[5]);
         const atValidBoundary =
+          isExplicitAutoClub ||
           before.trim().length === 0 ||
           /(?:^|[\r\n])\s*$/.test(before) ||
           /[.?!]\s*$/.test(before);
         if (!atValidBoundary) continue;
 
         let clubName = "";
-        if (m[1]) {
-          const prefixType = m[1].trim();
-          const subClub = m[2] ? normalizeClubName(m[2]) : "";
-          clubName = subClub ? `${prefixType}(${subClub})` : prefixType;
+        if (m[2]) {
+          const subClub = normalizeClubName(m[1] || "");
+          clubName = subClub ? `자율동아리(${subClub})` : "자율동아리";
         } else if (m[3]) {
-          const subClub = normalizeClubName(m[4] || "");
+          const prefixType = m[3].trim();
+          const subClub = m[4] ? normalizeClubName(m[4]) : "";
+          clubName = subClub ? `${prefixType}(${subClub})` : prefixType;
+        } else if (m[5]) {
+          const subClub = normalizeClubName(m[6] || "");
           clubName = subClub ? `자율동아리(${subClub})` : "자율동아리";
         } else {
-          const rawInner = m[6] || m[7] || "";
+          const rawInner = m[8] || m[9] || "";
           if (!isValidClubHeaderName(rawInner)) continue;
           const afterChar = trimmed.slice(m.index + m[0].length, m.index + m[0].length + 2);
           if (/^[을를](?:\s|$)/.test(afterChar)) continue;
