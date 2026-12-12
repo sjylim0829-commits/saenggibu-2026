@@ -1995,7 +1995,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               <button class="chip" data-cat="ATTEND_READ" onclick="setCategoryFilter('ATTEND_READ', this)" title="본교 출결 특기사항 기준·독서활동 도서명(저자) 형식·학급임원 재임기간">출결·독서·임원</button>
               <button class="chip" data-cat="CROSS_CHECK" onclick="setCategoryFilter('CROSS_CHECK', this)" title="타 학생 이름 오기재 및 학생 간 동일 문장 복붙 중복 검출">이름·복붙</button>
               <button class="chip" data-cat="SPELL_CHECK" onclick="setCategoryFilter('SPELL_CHECK', this)" title="국립국어원 한글맞춤법·표준어·외래어·조사 호응·띄어쓰기 점검">맞춤법·띄어쓰기</button>
-              <button class="chip" data-cat="STYLE_CHAR" onclick="setCategoryFilter('STYLE_CHAR', this)" title="이중 띄어쓰기·명사형 종결어미·특수문자·공란·바이트 분량 점검">문체·분량</button>
+              <button class="chip" data-cat="STYLE_CHAR" onclick="setCategoryFilter('STYLE_CHAR', this)" title="마침표 누락·이중 띄어쓰기·명사형 종결어미·특수문자·공란·바이트 분량 점검">문체·분량</button>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <div class="search-box">
@@ -2143,7 +2143,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       <div class="editorial-panel">
         <h2 class="editorial-panel-title">2026 학교생활기록부 검증 규칙 일람</h2>
         <p class="editorial-panel-desc">
-          「2026학년도 학교생활기록부 기재요령(중학교)」 및 「2026 본교 학업성적관리위원회 심의 기준」을 기반으로 25개 범주의 규칙을 자동 검사합니다.
+          「2026학년도 학교생활기록부 기재요령(중학교)」 및 「2026 본교 학업성적관리위원회 심의 기준」을 기반으로 24개 범주의 규칙을 자동 검사합니다.
         </p>
         <div id="rulesDictionaryContainer"></div>
       </div>
@@ -3819,7 +3819,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       { id: "R20", group: "CROSS_CHECK", sev: "WARN", title: "[교차검증] 학생 간 동일 문장(복사·붙여넣기) 중복 기재 탐지", ref: "2026 기재요령 개별화 기재 원칙", desc: "서로 다른 학생 간 특기사항 전문 또는 38자 이상의 문장이 100% 동일하게 중복 기재된 경우 개별화 수정 권고." },
       { id: "R21", group: "STYLE_CHAR", sev: "INFO", title: "[문체/표기] 명사형 종결어미(~함, ~임) 위반, 입력불가 특수문자(★, ①), 글자수/공란 점검", ref: "2026 기재요령 p.23", desc: "평서형(~다, ~요) 종결어미 검출, 특수기호(★, ◎, ① 등) 및 한자/일본어 검출, 항목별 최대 바이트 및 필수 영역 공란 검출." },
       { id: "R22", group: "STYLE_CHAR", sev: "ERR", title: "[띄어쓰기/표기] 이중 띄어쓰기(2칸 이상 연속 공백) 오류 검출", ref: "2026 기재요령 p.23 & 학년말 오탈자·표기 점검", desc: "문장 내 어절 사이 또는 줄바꿈 전후에 공백이 2칸 이상 연속 입력된 이중 띄어쓰기(전각 공백·줄바꿈 없는 공백 포함)를 오류로 검출하여 불필요한 바이트 낭비 및 출력물 표기 불균형을 방지함." },
-      { id: "R23", group: "SPELL_CHECK", sev: "WARN", title: "[맞춤법/띄어쓰기] 국립국어원 어문규정 기반 대용량 맞춤법·표준어·외래어·조사 호응·띄어쓰기 점검", ref: "국립국어원 한글 맞춤법·표준어 규정·외래어 표기법", desc: "국립국어원 어문규정 기반 3,300+ 표제어·활용형 내장 교정 사전(표준어·사이시옷·부사·용언 활용 패러다임·외래어 표기·문맥 혼동 어휘·관형어 띄어쓰기)과 한글 유니코드 자모(종성) 연산 엔진을 결합하여, 명사형 어미·불규칙 활용(이끔→이끎, 생각치→생각지, 가르키고→가리키고, 낯설은→낯선, 됬→됐 등), 자격·수단 조사(로서/로써), 두음·운율 법칙(율/률, 열/렬), 조사(을/를, 과/와, 이/가) 호응, 의존명사(수, 것, 바, 점, 데, 뿐, 만큼, 줄, 채, 척) 띄어쓰기 및 중복 어절을 100% 오프라인으로 초고속 검출함." }
+      { id: "R23", group: "SPELL_CHECK", sev: "WARN", title: "[맞춤법/띄어쓰기] 국립국어원 어문규정 기반 대용량 맞춤법·표준어·외래어·조사 호응·띄어쓰기 점검", ref: "국립국어원 한글 맞춤법·표준어 규정·외래어 표기법", desc: "국립국어원 어문규정 기반 3,300+ 표제어·활용형 내장 교정 사전(표준어·사이시옷·부사·용언 활용 패러다임·외래어 표기·문맥 혼동 어휘·관형어 띄어쓰기)과 한글 유니코드 자모(종성) 연산 엔진을 결합하여, 명사형 어미·불규칙 활용(이끔→이끎, 생각치→생각지, 가르키고→가리키고, 낯설은→낯선, 됬→됐 등), 자격·수단 조사(로서/로써), 두음·운율 법칙(율/률, 열/렬), 조사(을/를, 과/와, 이/가) 호응, 의존명사(수, 것, 바, 점, 데, 뿐, 만큼, 줄, 채, 척) 띄어쓰기 및 중복 어절을 100% 오프라인으로 초고속 검출함." },
+      { id: "R24", group: "STYLE_CHAR", sev: "ERR", title: "[문장부호] 서술형 문장 마침표(.) 누락 오류 검출", ref: "2026 기재요령 p.23 & 학년말 오탈자·표기 점검", desc: "서술형 특기사항(과세특·자유학기·창체·행특)의 마지막 문장 끝, 줄바꿈 앞 문장 끝, 또는 문장 사이에 마침표(.)가 누락된 경우를 심각 오류로 검출함 (자율동아리 30자 소개·단독 소제목·독서/출결/봉사 등 비서술 항목 제외)." }
     ];
 
     // =========================================================================
@@ -5620,7 +5621,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           "한글 표기로 수정하세요.", "2026 기재요령 p.23");
       }
 
-      // [R21-3] 명사형 종결어미, 문장 끝 문장부호(쉼표 종결), 마침표 뒤 띄어쓰기, 주요 오타/비문 검사
+      // [R21-3 & R24] 명사형 종결어미, 문장 끝 문장부호(쉼표 종결 · 마침표 누락), 마침표 뒤 띄어쓰기, 주요 오타/비문 검사
       const meta = CATEGORY_META[role];
       if (meta && meta.checkEnding) {
         // 1) 문장 맨 끝이 마침표(.)가 아닌 쉼표(,)로 끝나는 오류 (예: '...독해력이 안정적임,')
@@ -5630,6 +5631,98 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             "서술형 특기사항의 마지막 문장이 마침표(.)가 아닌 쉼표(,)로 끝나고 있습니다.",
             `마지막 쉼표(',')를 마침표('.')로 수정하세요.`, "2026 기재요령 p.23");
         }
+
+        // [R24] 서술형 문장 마침표(.) 누락 심각 오류 검사 (문장 끝 · 줄바꿈 앞 문장 · 문장 중간)
+        if (!text.includes("조회된 데이터가 없습니다") && !/^[-·.\s]+$/.test(text)) {
+          const isAutoClubIntroLine = (lineStr) => {
+            if (role !== "CHANG_CLUB") return false;
+            if (!/(?:\(\s*자율동아리\s*\)|자율동아리\s*\(|:\s*자율동아리\s*\))/.test(lineStr)) return false;
+            return !/(?:함|임|음|됨|보임|이끎|만듦|기름|뛰어남|돋보임|드러냄|나타냄|지님|보여줌|다|요|까)\s*$/.test(lineStr);
+          };
+          const isStandaloneHeaderLine = (lineStr) => {
+            return /^(?:\([^()\r\n]{1,40}\)(?:\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\))?|\[[^\[\]\r\n]{1,40}\]|<[^<>\r\n]{1,40}>|[가-힣A-Za-z0-9·\s()]{1,22}[:：])$/.test(lineStr);
+          };
+          // 마침표(.), 마침표+닫는 따옴표(." .'), 마침표+괄호부기(.(2026.05.12.))를 정상 종결로 인정
+          const hasTerminalPeriod = (lineStr) => /\.(?:["'”’」』]|\s*\([^()\r\n]{1,35}\))?$/.test(lineStr);
+          const NON_PREDICATE_M_NOUNS = new Set([
+            "실험", "경험", "시험", "위험", "탐험", "보험", "모험", "프로그램", "포럼", "칼럼",
+            "알고리즘", "패러다임", "스펙트럼", "심포지엄", "시스템", "플랫폼", "게임", "그림",
+            "모임", "책임", "담임", "재임", "마음", "다음", "처음", "발음", "자음", "모음",
+            "작품", "물품", "부품", "용품", "약품", "식품", "관심", "중심", "핵심", "양심",
+            "진심", "협동심", "자신감", "성취감", "책임감", "공감", "소감", "영감", "포함",
+            "결함", "이름", "흐름", "다짐", "느낌", "어려움", "도움", "즐거움", "아쉬움",
+            "바람", "사람", "보람", "기름", "구름", "여름", "가을", "구급함", "보관함",
+            "우편함", "문고함", "사물함", "수거함", "기부함", "건의함", "투표함", "보물함",
+            "명함", "성함", "직함", "나눔", "배움", "이음", "채움", "비움"
+          ]);
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+          // 1-a) 마지막 문장 끝 마침표 누락 (끝이 ','인 경우는 위 R21 쉼표 오류와 중복 방지)
+          const lastLine = lines.length > 0 ? lines[lines.length - 1] : "";
+          if (lastLine && !/,\s*$/.test(lastLine) && !hasTerminalPeriod(lastLine) && !isAutoClubIntroLine(lastLine) && !isStandaloneHeaderLine(lastLine)) {
+            const tailSnippet = (lastLine.match(/(?:[^\s]+\s+)?[^\s]{1,18}$/) || [lastLine.slice(-18)])[0].trim();
+            const cleanTail = tailSnippet.replace(/[;:~!?]+$/, "");
+            addIssue("ERR", "STYLE_CHAR", "R24", `문장 끝 마침표(.) 누락: '${tailSnippet}'`, tailSnippet,
+              "서술형 특기사항의 마지막 문장이 마침표(.)로 끝나지 않았습니다. 학교생활기록부 서술형 항목의 모든 문장은 마침표(.)로 종결해야 합니다.",
+              `'${cleanTail}.' 형태로 문장 끝에 마침표('.')를 추가하세요.`, "2026 기재요령 p.23 & 학년말 오탈자·표기 점검");
+          }
+
+          // 1-b) 줄바꿈(\n) 직전 문장 끝 마침표 누락
+          for (let li = 0; li < lines.length - 1; li++) {
+            const line = lines[li];
+            if (line.length < 6 || isStandaloneHeaderLine(line) || isAutoClubIntroLine(line) || hasTerminalPeriod(line)) continue;
+            if (/(?:함|임|음|됨|보임|이끎|만듦|기름|뛰어남|돋보임|드러냄|나타냄|지님|보여줌|다|요|까),\s*$/.test(line)) {
+              const commaEnd = (line.match(/[가-힣A-Za-z0-9)]+,\s*$/) || [","])[0];
+              addIssue("ERR", "STYLE_CHAR", "R21", `문장 끝 문장부호 오류 (마침표 대신 쉼표 ','로 끝남): '${commaEnd}'`, commaEnd,
+                "서술형 특기사항의 문장이 마침표(.)가 아닌 쉼표(,)로 끝나고 있습니다.",
+                `쉼표(',')를 마침표('.')로 수정하세요.`, "2026 기재요령 p.23");
+              continue;
+            }
+            const strippedPunct = line.replace(/[;~!?]+$/, "").trim();
+            const lastWord = (strippedPunct.match(/[가-힣]+$/) || [""])[0];
+            const lastCh = lastWord ? lastWord[lastWord.length - 1] : "";
+            const lastJong = lastCh ? getHangulJongseong(lastCh) : -1;
+            const isPredicateEnd = Boolean(
+              (lastWord.length >= 2 && (
+                /(?:했다|하였다|한다|이다|있다|없다|같다|보인다|느꼈다|배웠다|우수하다|뛰어나다|탁월하다|성실하다|바란다|기대된다|니다|예요|에요|해요|돼요|까요)$/.test(lastWord) ||
+                ((lastJong === 16 || lastJong === 10) && !NON_PREDICATE_M_NOUNS.has(lastWord))
+              )) ||
+              /[가-힣](?:함|임|음|됨|보임|이끎|만듦|기름|뛰어남|돋보임)\s*\([^()\r\n]{1,35}\)$/.test(line)
+            );
+            if (isPredicateEnd) {
+              const tailSnippet = (line.match(/(?:[^\s]+\s+)?[^\s]{1,18}$/) || [line.slice(-18)])[0].trim();
+              const cleanTail = tailSnippet.replace(/[;:~!?]+$/, "");
+              addIssue("ERR", "STYLE_CHAR", "R24", `문장 끝 마침표(.) 누락: '${tailSnippet}'`, tailSnippet,
+                "줄바꿈 앞 문장이 마침표(.) 없이 끝나고 있습니다. 학교생활기록부 서술형 항목의 모든 문장은 마침표(.)로 종결해야 합니다.",
+                `'${cleanTail}.' 형태로 문장 끝에 마침표('.')를 추가하세요.`, "2026 기재요령 p.23 & 학년말 오탈자·표기 점검");
+            }
+          }
+
+          // 1-c) 한 줄 안에서 문장 사이에 마침표(.) 없이 다음 문장이 공백으로 이어진 경우
+          const maskQuotedAndParen = (str) => str.replace(/'[^'\r\n]*'|"[^"\r\n]*"|“[^”\r\n]*”|‘[^’\r\n]*’|\([^()\r\n]*\)|「[^」\r\n]*」|『[^』\r\n]*』|<[^<>\r\n]*>/g, m => " ".repeat(m.length));
+          const midMissingDotRx = /(?:^|[ \t])([가-힣]*(?:참여함|활동함|발표함|탐구함|작성함|설명함|정리함|분석함|설계함|해결함|제시함|수립함|실천함|수행함|발휘함|표현함|이해함|파악함|전개함|적용함|활용함|조사함|비교함|토론함|토의함|협력함|협업함|소통함|경청함|배려함|주도함|조율함|지원함|노력함|성찰함|점검함|개선함|완수함|숙지함|구사함|제작함|기획함|운영함|감상함|기록함|관찰함|측정함|검증함|증명함|도출함|추론함|요약함|비판함|평가함|반영함|연결함|확장함|심화함|구상함|개발함|구현함|기여함|성장함|발전함|유지함|극복함|인식함|체득함|습득함|익힘|보여줌|이끌어냄|길러냄|이뤄냄|해냄|드러냄|나타냄|돋보임|뛰어남|우수함|성실함|탁월함|활발함|원만함|차분함|꼼꼼함|꾸준함|진지함|적극적임|긍정적임|모범적임|체계적임|논리적임|창의적임|주도적임|협동적임|안정적임|구체적임|효과적임|효율적임|객관적임|비판적임|주체적임|자발적임|민주적임|합리적임|과학적임|수학적임|예술적임|실천적임|이끎|만듦|지님|향상됨|형성됨|확인됨|판단됨|기대됨|관찰됨|평가됨|나타남|하였음|했음|보였음|느꼈음|배웠음|길렀음)|보임|됨)[ \t]+([가-힣A-Za-z0-9]{2,})/g;
+          const midFollowGuardRx = /^(?:등|등의|등을|등이|등에|등과|등으로|및|또는|혹은|뿐|뿐만|없이|속에|속에서|중에|중에서|위에|아래|전|후|시|때|간|내|외|동안|이상|이하|미만|초과|관련|기반|중심|위주|대상|여부|유무|정도|수준|때문|덕분|인해|통해|위해|대해|관해|따라|같이|처럼|보다|까지|부터|에서|으로|로|과|와|을|를|이|가|은|는|의|에|도|만|며|고|나|지만|면서|으로써|으로서)/;
+          for (const line of lines) {
+            if (isAutoClubIntroLine(line) || isStandaloneHeaderLine(line)) continue;
+            const maskedLine = maskQuotedAndParen(line);
+            midMissingDotRx.lastIndex = 0;
+            let mm;
+            while ((mm = midMissingDotRx.exec(maskedLine)) !== null) {
+              const prevWord = mm[1];
+              const nextWord = mm[2];
+              if (midFollowGuardRx.test(nextWord)) {
+                midMissingDotRx.lastIndex = mm.index + mm[0].length - nextWord.length;
+                continue;
+              }
+              const pairStr = `${prevWord} ${nextWord}`;
+              addIssue("ERR", "STYLE_CHAR", "R24", `문장 중간 마침표(.) 누락: '${pairStr}'`, pairStr,
+                `앞 문장('${prevWord}')이 끝난 뒤 마침표(.) 없이 다음 문장('${nextWord}...')이 바로 이어져 있습니다.`,
+                `'${prevWord}. ${nextWord}' 형태로 문장 끝에 마침표('.')를 추가하세요.`, "2026 기재요령 p.23 & 학년말 오탈자·표기 점검");
+              midMissingDotRx.lastIndex = mm.index + mm[0].length - nextWord.length;
+            }
+          }
+        }
+
         // 2) 마침표(.) 뒤 띄어쓰기 누락 검사 (예: '배움.학급', '함.세계지도')
         const noSpaceAfterDotRx = /([가-힣]{2,}\.)([가-힣]{2,})/g;
         while ((match = noSpaceAfterDotRx.exec(text)) !== null) {
@@ -6889,6 +6982,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         return { label: "이중 띄어쓰기", token: m, arrowTo: "", note: "" };
       }
 
+      // R24 문장 마침표(.) 누락 (심각 오류)
+      if (rid === "R24") {
+        if (t.includes("문장 중간")) return { label: "문장 중간 마침표 누락", token: m, arrowTo: "", note: "(마침표 필요)" };
+        return { label: "문장 끝 마침표 누락", token: m, arrowTo: "", note: "(마침표 필요)" };
+      }
+
       // R01~R08 12대 기재금지
       if (rid === "R01") return { label: "대회 기재금지", token: m, arrowTo: "", note: "" };
       if (rid === "R02") return { label: "수상 기재금지", token: m, arrowTo: "", note: "" };
@@ -6931,7 +7030,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           return { label: "임원 정원초과·중복", token: m, arrowTo: "", note: "" };
         }
         if (t.includes("종료일 연도 오타")) return { label: "임원 종료연도 오타", token: m, arrowTo: "", note: "" };
-        if (t.includes("기준일과 다름")) return { label: "임원 재임기간 불일치", token: m, arrowTo: "", note: "" };
+        if (t.includes("기준일과 다름") || t.includes("기준일·표기 확인")) return { label: "임원 재임기간 불일치", token: m, arrowTo: "", note: "" };
         if (t.includes("비표준 명칭")) return { label: "임원 비표준 명칭", token: m, arrowTo: "", note: APP_CONFIG.allowClassVicePresident ? "(회장·부회장)" : "(학급 회장)" };
         return { label: "임원 재임기간 누락", token: m, arrowTo: "", note: "" };
       }
