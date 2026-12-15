@@ -2143,7 +2143,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       <div class="editorial-panel">
         <h2 class="editorial-panel-title">2026 학교생활기록부 검증 규칙 일람</h2>
         <p class="editorial-panel-desc">
-          「2026학년도 학교생활기록부 기재요령(중학교)」 및 「2026 본교 학업성적관리위원회 심의 기준」을 기반으로 24개 범주의 규칙을 자동 검사합니다.
+          「2026학년도 학교생활기록부 기재요령(중학교)」 및 「2026 본교 학업성적관리위원회 심의 기준」을 기반으로 25개 범주의 규칙을 자동 검사합니다.
         </p>
         <div id="rulesDictionaryContainer"></div>
       </div>
@@ -3874,7 +3874,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       { id: "R21", group: "STYLE_CHAR", sev: "INFO", title: "[문체/표기] 명사형 종결어미(~함, ~임) 위반, 입력불가 특수문자(★, ①), 글자수/공란 점검", ref: "2026 기재요령 p.23", desc: "평서형(~다, ~요) 종결어미 검출, 특수기호(★, ◎, ① 등) 및 한자/일본어 검출, 항목별 최대 바이트 및 필수 영역 공란 검출." },
       { id: "R22", group: "STYLE_CHAR", sev: "ERR", title: "[띄어쓰기/표기] 이중 띄어쓰기(2칸 이상 연속 공백) 오류 검출", ref: "2026 기재요령 p.23 & 학년말 오탈자·표기 점검", desc: "문장 내 어절 사이 또는 줄바꿈 전후에 공백이 2칸 이상 연속 입력된 이중 띄어쓰기(전각 공백·줄바꿈 없는 공백 포함)를 오류로 검출하여 불필요한 바이트 낭비 및 출력물 표기 불균형을 방지함." },
       { id: "R23", group: "SPELL_CHECK", sev: "WARN", title: "[맞춤법/띄어쓰기] 국립국어원 어문규정 기반 대용량 맞춤법·표준어·외래어·조사 호응·띄어쓰기 점검", ref: "국립국어원 한글 맞춤법·표준어 규정·외래어 표기법", desc: "국립국어원 어문규정 기반 3,300+ 표제어·활용형 내장 교정 사전(표준어·사이시옷·부사·용언 활용 패러다임·외래어 표기·문맥 혼동 어휘·관형어 띄어쓰기)과 한글 유니코드 자모(종성) 연산 엔진을 결합하여, 명사형 어미·불규칙 활용(이끔→이끎, 생각치→생각지, 가르키고→가리키고, 낯설은→낯선, 됬→됐 등), 자격·수단 조사(로서/로써), 두음·운율 법칙(율/률, 열/렬), 조사(을/를, 과/와, 이/가) 호응, 의존명사(수, 것, 바, 점, 데, 뿐, 만큼, 줄, 채, 척) 띄어쓰기 및 중복 어절을 100% 오프라인으로 초고속 검출함." },
-      { id: "R24", group: "STYLE_CHAR", sev: "ERR", title: "[문장부호] 서술형 문장 마침표(.) 누락 오류 검출", ref: "2026 기재요령 p.23 & 학년말 오탈자·표기 점검", desc: "서술형 특기사항(과세특·자유학기·창체·행특)의 마지막 문장 끝, 줄바꿈 앞 문장 끝, 또는 문장 사이에 마침표(.)가 누락된 경우를 심각 오류로 검출함 (자율동아리 30자 소개·단독 소제목·독서/출결/봉사 등 비서술 항목 제외)." }
+      { id: "R24", group: "STYLE_CHAR", sev: "ERR", title: "[문장부호] 서술형 문장 마침표(.) 누락 오류 검출", ref: "2026 기재요령 p.23 & 학년말 오탈자·표기 점검", desc: "서술형 특기사항(과세특·자유학기·창체·행특)의 마지막 문장 끝, 줄바꿈 앞 문장 끝, 또는 문장 사이에 마침표(.)가 누락된 경우를 심각 오류로 검출함 (자율동아리 30자 소개·단독 소제목·독서/출결/봉사 등 비서술 항목 제외)." },
+      { id: "R25", group: "SECTION_RULE", sev: "ERR", title: "[행동특성 및 종합의견] 행특 미입력(공란·명렬 누락) 필수 검출", ref: "2026 기재요령 p.122 & 학년말 필수 입력 점검", desc: "행동특성 및 종합의견은 재적 학생 전원에게 반드시 입력해야 하는 필수 항목으로 절대 공란으로 둘 수 없음. 공란(미입력)이거나 학급 명렬 대비 누락된 학생이 있을 경우 즉시 심각 오류로 검출하고 오류목록 엑셀에도 반영함." }
     ];
 
     // =========================================================================
@@ -4972,11 +4973,22 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               `해당 학생은 미인정결석이 ${rowMeta.unexcusedAbs}일 있습니다. 본교 기준상 질병결석(일수 무관)·미인정결석·지각·조퇴·결과 사유는 출결 특기사항에 일절 입력하지 않으므로 공란 유지가 적정합니다.`,
               "질병·미인정결석 사유는 특기사항에 입력하지 않으며, 출결 집계 숫자가 실제 일일출결과 일치하는지만 확인하세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
           }
-        } else if (["CHANG_AUTONOMOUS", "CHANG_CLUB", "CHANG_CAREER", "BEHAVIOR"].includes(role)) {
+        } else if (role === "BEHAVIOR") {
+          addIssue("ERR", "SECTION_RULE", "R25", "행동특성 및 종합의견 필수 입력 누락(공란)", "",
+            "행동특성 및 종합의견은 전 학생 필수 입력 항목으로 절대 공란으로 남겨둘 수 없습니다.",
+            "해당 학생의 행동특성 및 종합의견을 작성하여 입력하세요(학업중단·유예 등 학적 변동 학생도 기재요령에 따른 사유 입력 필수).", "2026 기재요령 p.122 & 학년말 필수 입력 점검");
+        } else if (["CHANG_AUTONOMOUS", "CHANG_CLUB", "CHANG_CAREER"].includes(role)) {
           addIssue("WARN", "STYLE_CHAR", "R21", `${CATEGORY_META[role]?.short || "특기사항"} 공란(미입력)`, "",
             "전 학생 필수 입력 영역이 비어 있습니다 (장기결석생 등도 나이스 자료검증 공란 검출 대상).",
             "학생의 활동 내용 또는 미참여/장기결석 관련 기초 사항을 확인하여 입력하세요.", "2026 나이스 매뉴얼");
         }
+        return issues;
+      }
+
+      if (role === "BEHAVIOR" && text.includes("조회된 데이터가 없습니다")) {
+        addIssue("ERR", "SECTION_RULE", "R25", "행동특성 및 종합의견 필수 입력 누락(학급 전체 미입력)", "조회된 데이터가 없습니다.",
+          "행동특성 및 종합의견은 전 학생 필수 입력 항목으로 절대 공란으로 남겨둘 수 없습니다.",
+          "학급 재적 학생 전원의 행동특성 및 종합의견을 작성하여 입력하세요.", "2026 기재요령 p.122 & 학년말 필수 입력 점검");
         return issues;
       }
 
@@ -6389,6 +6401,58 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           }
         }
 
+        // [교차검증 D] 행동특성 및 종합의견 시트에서 학급 명렬 대비 행 자체가 누락된 학생 자동 검출
+        const isBehSheet = sheet.name.includes("행동특성") || records.some(r => r.role === "BEHAVIOR");
+        if (isBehSheet && WORKBOOK_STATE.classRoster && WORKBOOK_STATE.classRoster.length > 0) {
+          const behStuSet = new Set();
+          for (const br of records) {
+            if (br.role === "BEHAVIOR" && br.num && !String(br.text || "").includes("조회된 데이터가 없습니다")) {
+              const nInt = parseInt(br.num, 10);
+              if (nInt) behStuSet.add(nInt);
+            }
+          }
+          if (behStuSet.size < WORKBOOK_STATE.classRoster.length) {
+            // '조회된 데이터가 없습니다' 단일 안내 행이 있으면 개별 학생 누락 행으로 대체
+            for (let k = records.length - 1; k >= 0; k--) {
+              if (records[k].role === "BEHAVIOR" && String(records[k].text || "").includes("조회된 데이터가 없습니다")) {
+                records.splice(k, 1);
+              }
+            }
+            const behColIdx = (sheet.colMappings.find(m => m.role === "BEHAVIOR") || { colIdx: 4 }).colIdx;
+            for (const stu of WORKBOOK_STATE.classRoster) {
+              if (!behStuSet.has(stu.numInt)) {
+                records.push({
+                  id: `S${sheet.idx}_BEH_MISSING_${stu.numInt}`,
+                  sheetIdx: sheet.idx,
+                  sheetName: sheet.name,
+                  rowIdx: Math.max(0, sheet.rawRows.length - 1),
+                  colIdx: behColIdx,
+                  colHeader: "행동특성 및 종합의견",
+                  role: "BEHAVIOR",
+                  grade: stu.grade,
+                  cls: stu.cls,
+                  num: stu.num,
+                  studentName: stu.name,
+                  subject: "",
+                  text: "",
+                  rowMeta: {},
+                  issues: [{
+                    sev: "ERR",
+                    group: "SECTION_RULE",
+                    ruleId: "R25",
+                    title: "행동특성 및 종합의견 필수 입력 누락(공란)",
+                    matchedText: "",
+                    reason: `학급 재적 학생(${stu.num}번 ${stu.name})의 행동특성 및 종합의견이 입력되지 않았습니다(공란 불가 필수 항목).`,
+                    suggestion: "해당 학생의 행동특성 및 종합의견을 작성하여 입력하세요(학업중단·유예 등 학적 변동 학생도 기재요령에 따른 사유 입력 필수).",
+                    ref: "2026 기재요령 p.122 & 학년말 필수 입력 점검"
+                  }],
+                  topSeverity: "ERR"
+                });
+              }
+            }
+          }
+        }
+
         sheet.records = records;
       }
     }
@@ -6471,6 +6535,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           subjects: [],
           readingFilled: false,
           behaviorFilled: false,
+          behaviorHasErr: false,
           personalWarn: false,
           awardCount: 0,
           errCount: 0,
@@ -6600,7 +6665,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             st.readingFilled = true;
           }
         } else if (rec.role === "BEHAVIOR") {
-          if (rec.text) st.behaviorFilled = true;
+          if (rec.text && !rec.text.includes("조회된 데이터가 없습니다")) st.behaviorFilled = true;
+          if (rec.issues.some(i => i.sev === "ERR" && i.ruleId !== "R25")) st.behaviorHasErr = true;
         } else if (rec.role === "AWARD_TARGET") {
           if (rec.text && !rec.text.includes("조회된 데이터가 없습니다")) {
             st.awardCount++;
@@ -6613,6 +6679,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const finalClubMissingStudents = students.filter(s => !s.clubFilled).map(s => `${s.num}번 ${s.name}`);
       const zeroSubjStudents = students.filter(s => s.subjects.length === 0).map(s => `${s.num}번 ${s.name}`);
       const oneSubjStudents = students.filter(s => s.subjects.length === 1).map(s => `${s.num}번 ${s.name}(${s.subjects[0]})`);
+      const hasBehaviorSheet = WORKBOOK_STATE.sheets.some(s => s.name.includes("행동특성") || s.records.some(r => r.role === "BEHAVIOR"));
+      const behaviorMissingStudents = hasBehaviorSheet ? students.filter(s => !s.behaviorFilled).map(s => `${s.num}번 ${s.name}`) : [];
       const subjStats = Array.from(subjectStudentSets.entries())
         .map(([subj, set]) => ({ subj, count: set.size, pct: Math.round((set.size / students.length) * 100) }))
         .sort((a, b) => b.count - a.count);
@@ -6635,6 +6703,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         addrConcatStudents,
         zeroSubjStudents,
         oneSubjStudents,
+        behaviorMissingStudents,
         subjStats,
         readingNoData,
         violenceStudents,
@@ -6646,7 +6715,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         hasSeoteukSheet: WORKBOOK_STATE.sheets.some(s => s.records.some(r => r.role === "SUBJECT" || r.role === "SUBJECT_PE")),
         hasVolSheet: WORKBOOK_STATE.sheets.some(s => s.records.some(r => r.role === "VOLUNTEER")),
         hasReadingSheet: WORKBOOK_STATE.sheets.some(s => s.records.some(r => r.role === "READING")),
-        hasBehaviorSheet: WORKBOOK_STATE.sheets.some(s => s.records.some(r => r.role === "BEHAVIOR"))
+        hasBehaviorSheet
       };
     }
 
@@ -6768,7 +6837,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                 ) : ""}
                 ${summary.hasBehaviorSheet ? (
                   behCnt < totalStu
-                    ? `<div class="ov-line-item is-warn"><span class="dot dot-warn"></span><div><strong>행동특성 및 종합의견</strong> ${behCnt}/${totalStu}명 입력 (${totalStu - behCnt}명 공란)</div></div>`
+                    ? `<div class="ov-line-item is-err"><span class="dot dot-err"></span><div><strong>행동특성 및 종합의견 미입력 오류 (${summary.behaviorMissingStudents.length}명)</strong> ${escHtml(summary.behaviorMissingStudents.slice(0, 8).join(", "))}${summary.behaviorMissingStudents.length > 8 ? ` 외 ${summary.behaviorMissingStudents.length - 8}명` : ""}</div></div>`
                     : `<div class="ov-line-item is-ok"><span class="dot dot-ok"></span><div>행동특성 및 종합의견 전원 입력 완료</div></div>`
                 ) : ""}
               </div>
@@ -6841,7 +6910,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                           ${st.freeSemAreas.length > 0 ? `${st.freeSemAreas.length}영역` : ((summary.hasFreeSemSheet && st.grade === '1') ? "미입력" : "-")}
                         </td>
                         <td class="${!summary.hasReadingSheet ? 'mx-cell-muted' : (st.readingFilled ? 'mx-cell-ok' : 'mx-cell-warn')}">${!summary.hasReadingSheet ? "-" : (st.readingFilled ? "입력" : "미입력")}</td>
-                        <td class="${!summary.hasBehaviorSheet ? 'mx-cell-muted' : (st.behaviorFilled ? 'mx-cell-ok' : 'mx-cell-warn')}">${!summary.hasBehaviorSheet ? "-" : (st.behaviorFilled ? "입력" : "공란")}</td>
+                        <td class="${!summary.hasBehaviorSheet ? 'mx-cell-muted' : (!st.behaviorFilled ? 'mx-cell-err' : (st.behaviorHasErr ? 'mx-cell-err' : 'mx-cell-ok'))}">${!summary.hasBehaviorSheet ? "-" : (!st.behaviorFilled ? "미입력(오류)" : (st.behaviorHasErr ? "오류검출" : "입력"))}</td>
                         <td class="${st.errCount > 0 ? 'mx-cell-err' : (st.warnCount > 0 ? 'mx-cell-warn' : 'mx-cell-ok')}">
                           <span class="mx-inline">
                             ${st.errCount > 0 ? `<span class="dot dot-err"></span>심각 ${st.errCount}` : ""}
@@ -7040,6 +7109,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (rid === "R24") {
         if (t.includes("문장 중간")) return { label: "문장 중간 마침표 누락", token: m, arrowTo: "", note: "(마침표 필요)" };
         return { label: "문장 끝 마침표 누락", token: m, arrowTo: "", note: "(마침표 필요)" };
+      }
+
+      // R25 행동특성 및 종합의견 필수 입력 누락(공란)
+      if (rid === "R25") {
+        return { label: "행특 필수 입력 누락(공란)", token: "", arrowTo: "", note: "(전 학생 필수 입력)" };
       }
 
       // R01~R08 12대 기재금지
@@ -7398,7 +7472,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           r.issues.length,
           detailStr || "이상 없음",
           guideStr || "-",
-          r.text,
+          r.text || (r.role === "BEHAVIOR" && r.issues.some(i => i.ruleId === "R25") ? "(미입력 공란)" : ""),
           r.text.length,
           calcNeisBytes(r.text)
         ]);
@@ -7427,7 +7501,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               !summary.hasSeoteukSheet ? "-" : (st.subjects.join(", ") || "전 과목 미입력(0건)"),
               st.freeSemAreas.length > 0 ? st.freeSemAreas.join(", ") : ((summary.hasFreeSemSheet && st.grade === "1") ? "미입력" : "해당없음"),
               !summary.hasReadingSheet ? "-" : (st.readingFilled ? "입력완료" : "미입력"),
-              !summary.hasBehaviorSheet ? "-" : (st.behaviorFilled ? "입력완료" : "미입력(공란)"),
+              !summary.hasBehaviorSheet ? "-" : (!st.behaviorFilled ? "미입력(공란) [심각오류]" : (st.behaviorHasErr ? "오류 검출" : "입력완료")),
               st.errCount, st.warnCount, st.infoCount
             ]);
           }
@@ -7988,7 +8062,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const allRecs = BULK_STATE.allRecords || [];
       BULK_STATE.records = BULK_STATE.includeBlank
         ? allRecs
-        : allRecs.filter(r => r.text.trim().length > 0);
+        : allRecs.filter(r => r.text.trim().length > 0 || r.topSeverity === "ERR");
       BULK_STATE.sevFilter = "ALL";
       updateBulkParseInfoBanner();
       renderBulkResults();
@@ -8043,10 +8117,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       // 작성 중인 양식(미입력 공란 학생이 작성 학생보다 많은 경우)은 작성된 세특만 먼저 깔끔하게 보여주고 1클릭 토글로 전환 가능하게 처리
       const writtenCount = allRecs.filter(r => r.text.trim().length > 0).length;
       const blankCount = allRecs.length - writtenCount;
-      BULK_STATE.includeBlank = !(writtenCount > 0 && blankCount > writtenCount);
+      // 행특(BEHAVIOR)이나 자유학기(FREE_SEM)는 공란 자체가 심각 오류이므로 절대 숨기지 않고 즉시 표시
+      BULK_STATE.includeBlank = (baseRole === "BEHAVIOR" || baseRole === "FREE_SEM")
+        ? true
+        : !(writtenCount > 0 && blankCount > writtenCount);
       BULK_STATE.records = BULK_STATE.includeBlank
         ? allRecs
-        : allRecs.filter(r => r.text.trim().length > 0);
+        : allRecs.filter(r => r.text.trim().length > 0 || r.topSeverity === "ERR");
 
       updateBulkParseInfoBanner();
       renderBulkResults();
@@ -8288,7 +8365,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
 
     function exportBulkValidationExcel(errorsOnly) {
-      const all = BULK_STATE.records || [];
+      const sourcePool = errorsOnly
+        ? (BULK_STATE.allRecords && BULK_STATE.allRecords.length > 0 ? BULK_STATE.allRecords : (BULK_STATE.records || []))
+        : (BULK_STATE.records || []);
+      const all = sourcePool;
       if (all.length === 0) {
         alert("먼저 검증할 세특을 붙여넣거나 엑셀 파일을 불러오세요.");
         return;
@@ -8314,7 +8394,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           r.issues.length,
           r.issues.map((iss, idx) => `[${idx + 1}] (${iss.ref}) ${iss.title}: ${iss.reason}`).join("\n") || "이상 없음",
           r.issues.map((iss, idx) => `[${idx + 1}] ${iss.suggestion}`).join("\n") || "-",
-          r.text,
+          r.text || (r.role === "BEHAVIOR" && r.issues.some(iss => iss.ruleId === "R25") ? "(미입력 공란)" : ""),
           r.text.length,
           calcNeisBytes(r.text),
           meta.maxBytes || ""
