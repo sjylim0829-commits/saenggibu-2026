@@ -2063,6 +2063,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                 <option value="CHANG_AUTONOMOUS">창의적체험활동 - 자율·자치활동 (임원기간 점검)</option>
                 <option value="CHANG_CLUB">창의적체험활동 - 동아리활동</option>
                 <option value="CHANG_CAREER">창의적체험활동 - 진로활동</option>
+                <option value="CAREER_HOPE">창의적체험활동 - 진로 희망분야 ('진로탐색 중임.' 통일 점검)</option>
                 <option value="VOLUNTEER">봉사활동 특기사항/활동내용</option>
                 <option value="READING">독서활동상황 (도서명(저자) 형식)</option>
                 <option value="BEHAVIOR">행동특성 및 종합의견 (행특)</option>
@@ -2105,6 +2106,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                 <option value="CHANG_CLUB">창의적체험활동 - 동아리활동</option>
                 <option value="CHANG_AUTONOMOUS">창의적체험활동 - 자율·자치활동</option>
                 <option value="CHANG_CAREER">창의적체험활동 - 진로활동</option>
+                <option value="CAREER_HOPE">창의적체험활동 - 진로 희망분야 ('진로탐색 중임.' 통일 점검)</option>
                 <option value="BEHAVIOR">행동특성 및 종합의견</option>
                 <option value="READING">독서활동상황</option>
                 <option value="VOLUNTEER">봉사활동 활동내용</option>
@@ -3881,7 +3883,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       { id: "R22", group: "STYLE_CHAR", sev: "ERR", title: "[띄어쓰기/표기] 이중 띄어쓰기(2칸 이상 연속 공백) 오류 검출", ref: "2026 기재요령 p.23 & 학년말 오탈자·표기 점검", desc: "문장 내 어절 사이 또는 줄바꿈 전후에 공백이 2칸 이상 연속 입력된 이중 띄어쓰기(전각 공백·줄바꿈 없는 공백 포함)를 오류로 검출하여 불필요한 바이트 낭비 및 출력물 표기 불균형을 방지함." },
       { id: "R23", group: "SPELL_CHECK", sev: "WARN", title: "[맞춤법/띄어쓰기] 국립국어원 어문규정 기반 대용량 맞춤법·표준어·외래어·조사 호응·띄어쓰기 점검", ref: "국립국어원 한글 맞춤법·표준어 규정·외래어 표기법", desc: "국립국어원 어문규정 기반 3,300+ 표제어·활용형 내장 교정 사전(표준어·사이시옷·부사·용언 활용 패러다임·외래어 표기·문맥 혼동 어휘·관형어 띄어쓰기)과 한글 유니코드 자모(종성) 연산 엔진을 결합하여, 명사형 어미·불규칙 활용(이끔→이끎, 생각치→생각지, 가르키고→가리키고, 낯설은→낯선, 됬→됐 등), 자격·수단 조사(로서/로써), 두음·운율 법칙(율/률, 열/렬), 조사(을/를, 과/와, 이/가) 호응, 의존명사(수, 것, 바, 점, 데, 뿐, 만큼, 줄, 채, 척) 띄어쓰기 및 중복 어절을 100% 오프라인으로 초고속 검출함." },
       { id: "R24", group: "STYLE_CHAR", sev: "ERR", title: "[문장부호] 서술형 문장 마침표(.) 누락 오류 검출", ref: "2026 기재요령 p.23 & 학년말 오탈자·표기 점검", desc: "서술형 특기사항(과세특·자유학기·창체·행특)의 마지막 문장 끝, 줄바꿈 앞 문장 끝, 또는 문장 사이에 마침표(.)가 누락된 경우를 심각 오류로 검출함 (자율동아리 30자 소개·단독 소제목·독서/출결/봉사 등 비서술 항목 제외)." },
-      { id: "R25", group: "SECTION_RULE", sev: "ERR", title: "[필수입력 공란] 행특 · 창체(자율·동아리·진로 특기·희망분야) 미입력(공란·명렬 누락) 필수 검출", ref: "2026 기재요령 p.66~70, p.122 & 학년말 필수 입력 점검", desc: "행동특성 및 종합의견, 창체 자율·자치활동, 창체 동아리활동, 창체 진로활동(특기사항 및 희망분야)은 재적 학생 전원 필수 입력 항목으로 공란이거나 명렬 대비 누락된 경우 즉시 심각 오류로 검출하고 오류목록 엑셀에도 반영함." }
+      { id: "R25", group: "SECTION_RULE", sev: "ERR", title: "[필수입력/표기통일] 행특 · 창체(자율·동아리·진로·희망분야) 공란 및 진로 미결정 '진로탐색 중임.' 통일 점검", ref: "2026 기재요령 p.66~70, p.122 & 본교 통일 기준", desc: "행특 및 창체(자율·동아리·진로 특기·희망분야) 공란을 심각 오류로 검출하며, 진로 희망분야 미결정 시 본교 통일 표기인 '진로탐색 중임.' 외의 표현('현재 진로 희망 없음', '진로 탐색 중', '탐색 중', '미확정' 등)을 모두 심각 오류로 검출함." }
     ];
 
     // =========================================================================
@@ -4948,7 +4950,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         if (role === "CAREER_HOPE") {
           addIssue("ERR", "SECTION_RULE", "R25", "창체 진로활동 '희망분야' 필수 입력 누락(공란)", "",
             "창의적체험활동 진로활동의 '희망분야'란은 전 학생 필수 입력 항목으로 공란으로 남겨둘 수 없습니다.",
-            "학생의 진로희망분야(진로 미결정 학생은 '진로탐색 중임.', '현재 진로 희망 없음' 등)를 입력하세요.", "2026 기재요령 p.69 & 학년말 필수 입력 점검");
+            "학생의 진로희망분야(진로 미결정 학생은 본교 통일 표기인 '진로탐색 중임.')를 입력하세요.", "2026 기재요령 p.69 & 본교 통일 기준");
         } else if (role === "FREE_SEM" || (role === "SUBJECT" && String(rowMeta.semesterType || "").includes("자유"))) {
           addIssue("ERR", "STYLE_CHAR", "R18", "자유학기 과세특/활동상황 특기사항 누락(공란)", "",
             "자유학기에는 모든 학생(교양교과 및 0시간 이수자 포함)에게 특기사항을 필수로 입력해야 합니다.",
@@ -5606,17 +5608,29 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
       }
 
-      // [R14-2] 창체-진로활동 희망분야 반영 점검 ('진로탐색 중임.', '현재 진로 희망 없음' 등 탐색·미결정 표현은 정상 인정하여 오류로 검출하지 않음)
-      const UNDECIDED_CAREER_HOPE_RX = /(?:진로\s*)?탐색\s*중(?:임)?\.?|(?:현재\s*)?진로\s*희망(?:\s*분야)?\s*(?:없음|미확정|미정)\.?|위탁\s*학생|활동\s*내용이?\s*없음|^미정\.?$|^없음\.?$/;
-      if (role === "CAREER_HOPE" && UNDECIDED_CAREER_HOPE_RX.test(text.trim())) {
-        return issues;
+      // [R14-2] 창체-진로활동 희망분야 통일 표기('진로탐색 중임.') 및 특기사항 반영 점검
+      const UNDECIDED_CAREER_HOPE_RX = /(?:진로\s*)?탐색\s*중|(?:현재\s*)?진로\s*희망(?:\s*분야)?\s*(?:없음|미확정|미정)|희망(?:\s*분야)?\s*(?:없음|미확정|미정)|진로\s*(?:없음|미정|미확정)|^미정\.?$|^미확정\.?$|^없음\.?$|^결정하지\s*못|^고민\s*중/;
+      if (role === "CAREER_HOPE") {
+        const trimmedHope = text.trim();
+        if (trimmedHope === "진로탐색 중임." || /위탁\s*학생/.test(trimmedHope)) {
+          return issues;
+        }
+        if (UNDECIDED_CAREER_HOPE_RX.test(trimmedHope)) {
+          addIssue("ERR", "SECTION_RULE", "R25",
+            `진로 희망분야 미결정 비표준 표기('${trimmedHope}') — '진로탐색 중임.' 통일 필수`,
+            trimmedHope,
+            `본교 기준상 진로희망 분야가 정해지지 않은 경우 반드시 '진로탐색 중임.'(띄어쓰기·마침표 포함)으로 통일하여 기재해야 합니다 (현재 입력값: '${trimmedHope}').`,
+            `'${trimmedHope}'을(를) '진로탐색 중임.'으로 수정하세요.`,
+            "2026 본교 학교생활기록부 기재 통일 기준");
+          return issues;
+        }
       }
-      if (role === "CHANG_CAREER" && /^(?:현재\s*)?(?:진로\s*)?탐색\s*중(?:임)?\.?$/.test(text.trim())) {
+      if (role === "CHANG_CAREER" && text.trim() === "진로탐색 중임.") {
         return issues;
       }
       if (role === "CHANG_CAREER" && rowMeta.careerHope) {
         const hopeRaw = String(rowMeta.careerHope).trim();
-        if (hopeRaw && !UNDECIDED_CAREER_HOPE_RX.test(hopeRaw)) {
+        if (hopeRaw && hopeRaw !== "진로탐색 중임." && !/위탁\s*학생/.test(hopeRaw) && !UNDECIDED_CAREER_HOPE_RX.test(hopeRaw)) {
           const hopeCore = hopeRaw.replace(/\s*분야$/, "").trim();
           if (hopeCore.length >= 2 && !text.includes(hopeCore)) {
             addIssue("WARN", "SECTION_RULE", "R20", `진로활동 특기사항에 학생의 희망분야('${hopeRaw}') 관련 내용 미반영`, "",
@@ -6550,6 +6564,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           autonIssues: [],
           clubFilled: false,
           hopeText: "",
+          hopeHasNonStdErr: false,
           careerFilled: false,
           volCount: 0,
           volHours: 0,
@@ -6652,6 +6667,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           if (rec.text) st.clubFilled = true;
         } else if (rec.role === "CAREER_HOPE") {
           st.hopeText = rec.text;
+          if (rec.issues.some(i => i.sev === "ERR" && i.title.includes("통일 필수"))) {
+            st.hopeHasNonStdErr = true;
+            hopeUnconfirmed.push(`${st.num}번 ${st.name}(${rec.text})`);
+          }
         } else if (rec.role === "CHANG_CAREER") {
           if (rec.text) st.careerFilled = true;
         } else if (rec.role === "VOLUNTEER") {
@@ -6701,6 +6720,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const finalClubMissingStudents = hasChangcheSheet ? students.filter(s => !s.clubFilled).map(s => `${s.num}번 ${s.name}`) : [];
       const careerMissingStudents = hasChangcheSheet ? students.filter(s => !s.careerFilled).map(s => `${s.num}번 ${s.name}`) : [];
       const hopeMissingStudents = hasHopeCol ? students.filter(s => !s.hopeText).map(s => `${s.num}번 ${s.name}`) : [];
+      const hopeNonStandardStudents = hasHopeCol ? students.filter(s => s.hopeHasNonStdErr).map(s => `${s.num}번 ${s.name}(${s.hopeText})`) : [];
       const zeroSubjStudents = students.filter(s => s.subjects.length === 0).map(s => `${s.num}번 ${s.name}`);
       const oneSubjStudents = students.filter(s => s.subjects.length === 1).map(s => `${s.num}번 ${s.name}(${s.subjects[0]})`);
       const hasBehaviorSheet = WORKBOOK_STATE.sheets.some(s => s.name.includes("행동특성") || s.records.some(r => r.role === "BEHAVIOR"));
@@ -6723,7 +6743,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         clubMissingStudents: finalClubMissingStudents,
         careerMissingStudents,
         hopeMissingStudents,
-        hopeUnconfirmed: hopeMissingStudents,
+        hopeNonStandardStudents,
+        hopeUnconfirmed: [...hopeMissingStudents.map(s => `${s}(공란)`), ...hopeNonStandardStudents],
         volZeroStudents,
         volMissingCommonStudents,
         addrConcatStudents,
@@ -6818,6 +6839,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                   ${summary.clubMissingStudents.length > 0 ? `<div class="ov-line-item is-err"><span class="dot dot-err"></span><div><strong>동아리 미입력 오류 (${summary.clubMissingStudents.length}명)</strong> ${escHtml(summary.clubMissingStudents.slice(0, 8).join(", "))}${summary.clubMissingStudents.length > 8 ? ` 외 ${summary.clubMissingStudents.length - 8}명` : ""}</div></div>` : ""}
                   ${summary.careerMissingStudents.length > 0 ? `<div class="ov-line-item is-err"><span class="dot dot-err"></span><div><strong>진로 특기 미입력 오류 (${summary.careerMissingStudents.length}명)</strong> ${escHtml(summary.careerMissingStudents.slice(0, 8).join(", "))}${summary.careerMissingStudents.length > 8 ? ` 외 ${summary.careerMissingStudents.length - 8}명` : ""}</div></div>` : ""}
                   ${summary.hopeMissingStudents.length > 0 ? `<div class="ov-line-item is-err"><span class="dot dot-err"></span><div><strong>진로 희망분야 미입력 오류 (${summary.hopeMissingStudents.length}명)</strong> ${escHtml(summary.hopeMissingStudents.join(", "))}</div></div>` : ""}
+                  ${summary.hopeNonStandardStudents.length > 0 ? `<div class="ov-line-item is-err"><span class="dot dot-err"></span><div><strong>진로 희망분야 비표준 표기 오류 (${summary.hopeNonStandardStudents.length}명 → '진로탐색 중임.' 통일)</strong> ${escHtml(summary.hopeNonStandardStudents.slice(0, 6).join(", "))}${summary.hopeNonStandardStudents.length > 6 ? ` 외 ${summary.hopeNonStandardStudents.length - 6}명` : ""}</div></div>` : ""}
                 ` : `<div class="ov-stat-line">창의적체험활동 시트가 업로드되지 않았습니다.</div>`}
                 ${summary.hasFreeSemSheet ? `<div class="ov-stat-line" style="margin-top:2px; border-top:1px dashed var(--border); padding-top:5px; font-size:12px; justify-content:space-between;"><span>자유학기: ${summary.students.filter(s => s.freeSemAreas.length > 0).length > 0 ? `${summary.students.filter(s => s.freeSemAreas.length > 0).length}/${totalStu}명 입력` : "해당 없음(미입력)"}</span>${findSheetIdx("자유학기") >= 0 ? `<button class="btn btn-ghost btn-xs" onclick="selectSheetTab(${findSheetIdx("자유학기")})">10시트 →</button>` : ""}</div>` : ""}
               </div>
@@ -6927,8 +6949,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
                           ${!summary.hasChangcheSheet ? "-" : (!st.autonFilled ? "미입력(오류)" : (hasOfficerErr ? "임원오류" : (hasAutonOtherErr ? "오류검출" : "입력")))}
                         </td>
                         <td class="${!summary.hasChangcheSheet ? 'mx-cell-muted' : (st.clubFilled ? 'mx-cell-ok' : 'mx-cell-err')}">${!summary.hasChangcheSheet ? "-" : (st.clubFilled ? "입력" : "미입력(오류)")}</td>
-                        <td class="${!summary.hasChangcheSheet ? 'mx-cell-muted' : (!st.hopeText ? 'mx-cell-err' : 'mx-cell-ok')}">
-                          ${!summary.hasChangcheSheet ? "-" : escHtml(st.hopeText || "미입력(오류)")}
+                        <td class="${!summary.hasChangcheSheet ? 'mx-cell-muted' : ((!st.hopeText || st.hopeHasNonStdErr) ? 'mx-cell-err' : 'mx-cell-ok')}">
+                          ${!summary.hasChangcheSheet ? "-" : (!st.hopeText ? "미입력(오류)" : (st.hopeHasNonStdErr ? `${escHtml(st.hopeText)} (→통일오류)` : escHtml(st.hopeText)))}
                         </td>
                         <td class="${!summary.hasSeoteukSheet ? 'mx-cell-muted' : (subjLen === 0 ? 'mx-cell-err' : (subjLen === 1 ? 'mx-cell-warn' : 'mx-cell-ok'))}" style="text-align:left; padding-left:10px;">
                           ${!summary.hasSeoteukSheet ? "-" : (subjLen === 0 ? "0과목 (공란)" : `<strong>${subjLen}과목</strong> <span style="color:var(--text-muted); font-weight:400;">(${escHtml(st.subjects.map(x => x.slice(0, 2)).join(","))})</span>`)}
@@ -7138,8 +7160,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         return { label: "문장 끝 마침표 누락", token: m, arrowTo: "", note: "(마침표 필요)" };
       }
 
-      // R25 필수 영역(행특 · 창체 자율·동아리·진로 특기·희망분야) 입력 누락(공란)
+      // R25 필수 영역(행특 · 창체 자율·동아리·진로 특기·희망분야) 입력 누락(공란) 및 진로 희망분야 통일 표기 위반
       if (rid === "R25") {
+        if (t.includes("통일 필수")) return { label: "진로 희망분야 표기 통일 위반", token: m, arrowTo: "진로탐색 중임.", note: "" };
         if (t.includes("희망분야")) return { label: "진로 희망분야 미입력(공란)", token: "", arrowTo: "", note: "(필수 입력)" };
         if (t.includes("자율·자치")) return { label: "창체 자율·자치 미입력(공란)", token: "", arrowTo: "", note: "(필수 입력)" };
         if (t.includes("동아리")) return { label: "창체 동아리 미입력(공란)", token: "", arrowTo: "", note: "(필수 입력)" };
@@ -7526,7 +7549,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               !summary.hasVolSheet ? "-" : (st.volCount === 0 ? "0시간(미입력) [심각오류]" : `${st.volHours}시간(${st.volCount}건)${st.volMissingCommon ? " [공통봉사누락확인]" : ""}`),
               !summary.hasChangcheSheet ? "-" : (!st.autonFilled ? "미입력(공란) [심각오류]" : (hasOfficerErr ? "임원중복/재임기간누락 오류" : (hasAutonOtherErr ? "오류 검출" : "입력완료"))),
               !summary.hasChangcheSheet ? "-" : (st.clubFilled ? "입력완료" : "미입력(공란) [심각오류]"),
-              !summary.hasChangcheSheet ? "-" : (st.hopeText || "미입력(공란) [심각오류]"),
+              !summary.hasChangcheSheet ? "-" : (!st.hopeText ? "미입력(공란) [심각오류]" : (st.hopeHasNonStdErr ? `${st.hopeText} [심각오류→'진로탐색 중임.' 수정]` : st.hopeText)),
               !summary.hasChangcheSheet ? "-" : (st.careerFilled ? "입력완료" : "미입력(공란) [심각오류]"),
               !summary.hasSeoteukSheet ? "-" : st.subjects.length,
               !summary.hasSeoteukSheet ? "-" : (st.subjects.join(", ") || "전 과목 미입력(0건)"),
