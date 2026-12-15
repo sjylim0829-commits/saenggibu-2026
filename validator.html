@@ -2498,6 +2498,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
     // 중학교 교육과정 과목명 사전 (자유학기·학생별 통합 세특 셀의 '과목명(자유학기):' 및 '과목명:' 정밀 분리용)
     const MIDDLE_SCHOOL_KNOWN_SUBJECT_RX = /^(?:국어|사회|역사|도덕|수학|과학|기술[·ㆍ‧․]?가정|기술|가정|정보|체육|음악|미술|영어|한문|중국어|일본어|독일어|프랑스어|스페인어|러시아어|아랍어|베트남어|생활\s*(?:중국어|일본어|독일어|프랑스어|스페인어|러시아어|아랍어|베트남어|외국어|국어|수학|영어)|환경|보건|진로와\s*직업|연극|논술|철학|심리학|교육학|종교|실용\s*경제|민주\s*시민|인공지능\s*기초|스포츠\s*생활|영재교육|발명교육|특수교육|국사|한국사|세계사|물리|화학|생명과학|지구과학)$/;
+    const KNOWN_SUBJECT_TAIL_RX = /(생활\s*(?:중국어|일본어|독일어|프랑스어|스페인어|러시아어|아랍어|베트남어|외국어|국어|수학|영어)|진로와\s*직업|인공지능\s*기초|스포츠\s*생활|실용\s*경제|민주\s*시민|기술[·ㆍ‧․]?가정|생명과학|지구과학|영재교육|발명교육|특수교육|한국사|세계사|중국어|일본어|독일어|프랑스어|스페인어|러시아어|아랍어|베트남어|심리학|교육학|국어|사회|역사|도덕|수학|과학|기술|가정|정보|체육|음악|미술|영어|한문|환경|보건|연극|논술|철학|종교|국사|물리|화학)$/;
+    const SEOTEUK_PREDICATE_END_RX = /(?:함|임|음|됨|봄|줌|냄|보임|기름|이끎|만듦|지님|익힘|높임|넓힘|가짐|삼음|살핌|해냄|나타냄|드러냄|돋보임|뛰어남|우수함|탁월함|성실함|활발함|였음|했음)$/;
 
     function isSubjectTagParenthetical(tagStr) {
       return /(?:자유학기|자유학년|학교자율시간|자율시간)/.test(String(tagStr || ""));
@@ -2579,13 +2581,24 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
         let candSubj = normalizeSeoteukSubjectName(rawPre);
         if (!atCleanBoundary) {
-          // 이전 과목 끝에 마침표가 누락되어 공백으로 붙은 경우('...제시함 사회(자유학기):'): 꼬리 과목명만 안전 추출
-          const twoWordKnown = candSubj.match(/(진로와\s*직업|생활\s*(?:중국어|일본어|독일어|프랑스어|스페인어|러시아어|아랍어|베트남어|외국어|국어|수학|영어)|실용\s*경제|민주\s*시민|인공지능\s*기초|스포츠\s*생활)$/);
-          if (twoWordKnown) {
-            const offset = rawPre.lastIndexOf(twoWordKnown[1]);
-            if (offset >= 0) {
+          // 이전 과목 끝에 마침표·공백이 모두 누락되어 붙은 경우('...능력을 기름정보(자유학기):', '...제시함 사회(자유학기):'): 꼬리 과목명만 안전 추출
+          const knownTailM = rawPre.match(KNOWN_SUBJECT_TAIL_RX);
+          if (knownTailM) {
+            const tailSubj = knownTailM[1];
+            const prefixBeforeTail = rawPre.slice(0, rawPre.length - tailSubj.length);
+            if (
+              !prefixBeforeTail ||
+              /\s$/.test(prefixBeforeTail) ||
+              SEOTEUK_PREDICATE_END_RX.test(prefixBeforeTail)
+            ) {
+              matchStart += rawPre.length - tailSubj.length;
+              candSubj = normalizeSeoteukSubjectName(tailSubj);
+            } else {
+              const lastTokenM = rawPre.match(/([가-힣A-Za-z0-9·ㆍ‧․&/+\-]+)$/);
+              if (!lastTokenM) continue;
+              const offset = rawPre.lastIndexOf(lastTokenM[1]);
               matchStart += offset;
-              candSubj = normalizeSeoteukSubjectName(twoWordKnown[1]);
+              candSubj = normalizeSeoteukSubjectName(lastTokenM[1]);
             }
           } else {
             const lastTokenM = rawPre.match(/([가-힣A-Za-z0-9·ㆍ‧․&/+\-]+)$/);
@@ -2660,6 +2673,47 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           freeFlag: existingFree,
           autoFlag: existingAuto,
           isTagged: Boolean(semPrefix)
+        });
+      }
+
+      // 패턴 B-2: 이전 과목 끝에 마침표(.)가 누락된 채 '(1학기)과목:' 또는 '(2학기)과목:'이 바로 이어진 경우 ('...잘 설명함(1학기)기술·가정: ...')
+      const semTaggedPlainRx = /(\(\s*([12])학기\s*\)\s*([가-힣A-Za-z0-9·ㆍ‧․&/+\- ]{2,18}?))\s*[:：](?=\s)/g;
+      while ((m = semTaggedPlainRx.exec(text)) !== null) {
+        const startIdx = m.index;
+        const contentStart = m.index + m[0].length;
+        if (matches.some(x => startIdx >= x.startIdx && startIdx < x.contentStart)) continue;
+        const candSubj = normalizeSeoteukSubjectName(m[3]);
+        if (!candSubj || candSubj.length < 2 || candSubj.length > 18 || !/[가-힣]/.test(candSubj)) continue;
+        if (nonSubjectColonStopRx.test(candSubj.replace(/\s+/g, ""))) continue;
+        matches.push({
+          startIdx,
+          contentStart,
+          subject: candSubj,
+          sem: m[2] || "",
+          freeFlag: existingFree,
+          autoFlag: existingAuto,
+          isTagged: true
+        });
+      }
+
+      // 패턴 B-3: 이전 과목 끝에 마침표·공백이 누락된 채 일반 과목명이 바로 붙은 경우 ('...기대되는 학생임생활 일본어: ...', '...잘 설명함정보: ...')
+      const gluedKnownPlainRx = /([가-힣](?:함|임|음|됨|봄|줌|냄|보임|기름|이끎|만듦|지님|익힘|높임|넓힘|가짐|삼음|살핌|해냄|나타냄|드러냄|돋보임|뛰어남))[ \t]*(생활\s*(?:중국어|일본어|독일어|프랑스어|스페인어|러시아어|아랍어|베트남어|외국어|국어|수학|영어)|진로와\s*직업|인공지능\s*기초|스포츠\s*생활|실용\s*경제|민주\s*시민|기술[·ㆍ‧․]?가정|생명과학|지구과학|한국사|세계사|중국어|일본어|독일어|프랑스어|스페인어|심리학|교육학|국어|사회|역사|도덕|수학|과학|정보|체육|음악|미술|영어|한문|환경|보건|연극|논술|철학)\s*[:：](?=\s)/g;
+      while ((m = gluedKnownPlainRx.exec(text)) !== null) {
+        const subjRaw = m[2];
+        const subjOffset = m[0].indexOf(subjRaw, m[1].length);
+        if (subjOffset < 0) continue;
+        const startIdx = m.index + subjOffset;
+        const contentStart = m.index + m[0].length;
+        if (matches.some(x => startIdx >= x.startIdx && startIdx < x.contentStart)) continue;
+        const candSubj = normalizeSeoteukSubjectName(subjRaw);
+        matches.push({
+          startIdx,
+          contentStart,
+          subject: candSubj,
+          sem: "",
+          freeFlag: existingFree,
+          autoFlag: existingAuto,
+          isTagged: false
         });
       }
 
