@@ -1294,6 +1294,148 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       max-height: 90vh;
       overflow-y: auto;
     }
+    /* 우측 상단 패치노트 버전 배지 및 모달 (에디토리얼 타임라인 스타일) */
+    .ver-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #d2e0f7;
+      padding: 0 6px;
+      border-radius: 4px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+    .patch-modal-box {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 740px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+    .patch-modal-head {
+      padding: 18px 24px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface);
+    }
+    .patch-modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .patch-modal-sub {
+      margin: 4px 0 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+    .patch-modal-body {
+      padding: 6px 24px 20px;
+      overflow-y: auto;
+    }
+    .patch-entry {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-light);
+      display: grid;
+      grid-template-columns: 128px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .patch-entry:last-child { border-bottom: none; }
+    @media (max-width: 600px) {
+      .patch-entry { grid-template-columns: 1fr; gap: 6px; }
+    }
+    .patch-meta {
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .patch-ver-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .patch-ver {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .patch-latest-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #d2e0f7;
+      border-radius: 4px;
+      padding: 0 5px;
+      line-height: 1.5;
+    }
+    .patch-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .patch-kind {
+      display: inline-block;
+      width: fit-content;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-top: 1px;
+    }
+    .patch-content-title {
+      margin: 0 0 7px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .patch-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+    .patch-list li { margin-bottom: 3px; }
+    .patch-list li:last-child { margin-bottom: 0; }
+    .patch-list strong { color: var(--text); font-weight: 600; }
+    .patch-modal-foot {
+      padding: 12px 24px;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
     .form-group { margin-bottom: 14px; }
     .form-group label {
       display: block;
@@ -1764,6 +1906,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       </div>
     </div>
     <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" id="btnPatchNotes" onclick="openPatchNotesModal()" title="최초 제작(v1.0.0) 이후 버전별 검증 규칙 및 기능 개선 내역을 확인합니다">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        패치노트 <span class="ver-badge">v1.8.0</span>
+      </button>
       <button class="btn btn-secondary btn-sm" onclick="openSettingsModal()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         기준 설정 · <span id="hdrSchoolName">영서중학교</span>
@@ -2212,6 +2358,30 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:20px; padding-top:14px; border-top:1px solid var(--border-light);">
         <button class="btn btn-secondary" onclick="closeSettingsModal()">취소</button>
         <button class="btn btn-primary" onclick="saveSettingsModal()">기준 저장 및 재검증</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 패치노트 (버전별 개선 내역) 모달 -->
+  <div id="patchNotesModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="patchNotesTitle" onclick="if(event.target===this)closePatchNotesModal()">
+    <div class="patch-modal-box">
+      <div class="patch-modal-head">
+        <div>
+          <h3 class="patch-modal-title" id="patchNotesTitle">
+            <span>패치노트 · 버전별 개선 이력</span>
+            <span class="ver-badge">v1.8.0</span>
+          </h3>
+          <p class="patch-modal-sub">2026.11.30. 최초 제작(v1.0.0) 이후 실제 현장 검증 피드백을 반영한 업데이트 기록입니다.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closePatchNotesModal()" aria-label="패치노트 닫기">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          닫기
+        </button>
+      </div>
+      <div class="patch-modal-body" id="patchNotesBody"></div>
+      <div class="patch-modal-foot">
+        <span>제작자: 영서중학교 임종윤 선생님 · 100% 브라우저 오프라인 검증</span>
+        <button class="btn btn-secondary btn-sm" onclick="closePatchNotesModal()">확인</button>
       </div>
     </div>
   </div>
@@ -8550,6 +8720,155 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     function closeSettingsModal() {
       document.getElementById("settingsModal").classList.remove("open");
     }
+
+    const PATCH_NOTES_HISTORY = [
+      {
+        version: "v1.8.0",
+        date: "2026.12.17.",
+        kind: "기능 추가",
+        latest: true,
+        title: "우측 상단 패치노트(버전별 개선 이력) 열람 기능 추가",
+        items: [
+          "페이지 우측 상단 헤더에 현재 버전(<strong>v1.8.0</strong>)이 표기된 <strong>패치노트</strong> 버튼 및 버전별 개선 내역 모달을 추가했습니다.",
+          "최초 제작(v1.0.0)부터 누적된 검증 규칙 신설·오탐 개선·편의 기능 이력을 버전 번호와 일자별로 한눈에 확인할 수 있습니다."
+        ]
+      },
+      {
+        version: "v1.7.0",
+        date: "2026.12.16.",
+        kind: "규칙 강화",
+        title: "필수 항목 미입력 심각 오류 격상 및 '진로탐색 중임.' 통일 검증",
+        items: [
+          "<strong>창체 자율·자치 공란</strong>, <strong>동아리 공란</strong>, <strong>진로 특기사항·희망분야 공란</strong>, <strong>봉사활동 실적 0건(전체 미입력)</strong>을 모두 심각 오류(<strong>ERR</strong>)로 격상했습니다.",
+          "진로 희망분야가 정해지지 않은 경우 본교 통일 문구인 <strong>'진로탐색 중임.'</strong>만 정상 허용하고, 그 외 미확정 유사 표현('현재 진로 희망 없음', '진로 탐색 중' 등)은 심각 오류(<strong>ERR</strong>)로 검출하도록 반영했습니다.",
+          "상단 헤더 및 하단 푸터에 제작자 표기(영서중학교 임종윤 선생님)를 명시했습니다."
+        ]
+      },
+      {
+        version: "v1.6.0",
+        date: "2026.12.15.",
+        kind: "규칙 신설",
+        title: "행동특성 및 종합의견 미입력(공란) 심각 오류(R25) 및 명렬 대조 추가",
+        items: [
+          "행동특성 및 종합의견이 공란으로 남겨진 경우 심각 오류(<strong>ERR R25</strong>)로 검출하는 필수 입력 검증을 추가했습니다.",
+          "시트 내 빈 셀뿐만 아니라 학급 명렬표(<strong>02_인적사항</strong>) 대비 행 자체가 누락된 학생까지 교차검증(교차검증 D)으로 추적하여 <strong>[오류목록]</strong> 엑셀에 <strong>(미입력 공란)</strong>으로 누락 없이 출력합니다."
+        ]
+      },
+      {
+        version: "v1.5.1",
+        date: "2026.12.15.",
+        kind: "정확도 개선",
+        title: "마침표 없이 이어진 과목 헤더 분리 시 미완성 문장 오탐 수정",
+        items: [
+          "통합 세특 텍스트에서 앞 문장이 끝난 뒤 공백·마침표 없이 다음 과목명(예: <strong>…수행함.정보:</strong>, <strong>…설명함정보:</strong>)이 바로 이어질 때 서술어 어미가 잘려 미완성 문장으로 오인되던 과목 분리 로직을 정밀 보정했습니다."
+        ]
+      },
+      {
+        version: "v1.5.0",
+        date: "2026.12.13.",
+        kind: "규칙 신설",
+        title: "서술형 문장 마침표(.) 누락 심각 오류(R24) 신설",
+        items: [
+          "교과 세특·창체·자유학기·행동특성 등 서술형 항목의 문장 끝 및 줄바꿈 앞 마침표(.) 누락을 심각 오류(<strong>ERR R24</strong>)로 자동 검출합니다.",
+          "닫는 따옴표·괄호 부기 종결 및 자율동아리 30자 소개 줄 등 정상 표기는 예외 처리하여 오탐을 방지했습니다."
+        ]
+      },
+      {
+        version: "v1.4.0",
+        date: "2026.12.12.",
+        kind: "파서 · 오탐 개선",
+        title: "나이스 12종 다운로드 표준화 및 실제 학급 데이터 기반 오탐 대폭 제거",
+        items: [
+          "나이스 <strong>[학생부 항목별 조회]</strong> 12개 다운로드 항목(01~12번, 출결·봉사·창체·세특·자유학기·독서·행특 7개 항목은 <strong>(현재학년)</strong> 선택) 가이드를 표준화하고 시트 번호순 자동 정렬을 적용했습니다.",
+          "나이스 출력물 페이지 넘김 줄바꿈 병합, 독서활동 '도서명(저자)' 표기, 자율동아리·수상경력(<strong>03_학적사항</strong> 연동을 통한 전입생 이전 중학교 교내상 자동 대조)·외부기관 예외 및 바이트 계산 오탐을 정밀 개선했습니다."
+        ]
+      },
+      {
+        version: "v1.3.0",
+        date: "2026.12.07.",
+        kind: "기능 확장",
+        title: "교과·동아리 담당교사용 평면 엑셀/CSV 일괄 검증 지원",
+        items: [
+          "담임 12종 파일 없이도 교과·동아리 선생님이 나이스 입력용 평면 엑셀/CSV(<strong>반/번호</strong> 결합 열, 학번 열, 작성 중 일부 공란 행 포함)를 그대로 붙여넣거나 업로드해 일괄 검증할 수 있도록 개선했습니다.",
+          "과목별·동아리별 오류 내역 전용 출력 모달(인쇄/PDF · 시트분리 엑셀 · 메신저 복사)을 고도화했습니다."
+        ]
+      },
+      {
+        version: "v1.2.0",
+        date: "2026.12.02.",
+        kind: "본교 기준 반영",
+        title: "영서중학교 학급임원 선출 규정(학급회장 남1·여1, 부회장 미선출) 탑재",
+        items: [
+          "학기당 <strong>학급 회장 2명(남 1명·여 1명)</strong> 선출 및 <strong>학급 부회장 미운영</strong> 기준을 기본 탑재했습니다.",
+          "동일 학급 내 학급 회장 정원(2명) 초과 시 심각 오류(<strong>ERR</strong>), 남녀공학 학급에서 동일 성별 2명 기재 시 주의 확인(<strong>WARN</strong>) 교차검증을 추가했습니다."
+        ]
+      },
+      {
+        version: "v1.1.0",
+        date: "2026.12.01.",
+        kind: "규칙 · 파서 고도화",
+        title: "임원 재임기간 자동 구분 · 중학교 바이트 기준 및 HTML-XLS 파서 개선",
+        items: [
+          "학급임원(학기 단위: 1학기 <strong>2026.03.01.-2026.08.09.</strong>, 2학기 학년별 종업·졸업일)과 전교임원(1년 단위) 재임기간을 자동 구분하여 검증합니다.",
+          "나이스 중학교 항목별 바이트 한도 정밀 적용, 구형 HTML-테이블 위장 <strong>.xls</strong> 한글 무손실 복원, 일부 항목만 업로드 시 학급 종합 현황 매트릭스 표시 및 맞춤법·조사 호응(<strong>R23</strong>) 사전을 강화했습니다."
+        ]
+      },
+      {
+        version: "v1.0.0",
+        date: "2026.11.30.",
+        kind: "초기 릴리스",
+        title: "2026학년도 학교생활기록부 100% 오프라인 오류 검증 도구 최초 제작",
+        items: [
+          "외부 서버 전송 없이 단일 HTML 파일 하나로 업무망·개인 PC 브라우저에서 즉시 동작하는 내장 SheetJS 기반 오프라인 검증 엔진을 구축했습니다.",
+          "2026 기재요령 기재금지 항목(<strong>R01~R17</strong>), 본교 출결 기준, 수상·봉사·독서 점검, 타 학생 성명 오기재(<strong>R19</strong>)·학생 간 동일 문장 복붙(<strong>R20</strong>), 국립국어원 맞춤법·띄어쓰기(<strong>R23</strong>), 문구 직접 검증 및 검증 결과 엑셀 내보내기 기능을 탑재했습니다."
+        ]
+      }
+    ];
+
+    function renderPatchNotesList() {
+      const bodyEl = document.getElementById("patchNotesBody");
+      if (!bodyEl || bodyEl.dataset.rendered === "1") return;
+      bodyEl.innerHTML = PATCH_NOTES_HISTORY.map(entry => `
+        <article class="patch-entry">
+          <div class="patch-meta">
+            <div class="patch-ver-row">
+              <span class="patch-ver">${escHtml(entry.version)}</span>
+              ${entry.latest ? '<span class="patch-latest-tag">현재 버전</span>' : ""}
+            </div>
+            <span class="patch-date">${escHtml(entry.date)}</span>
+            <span class="patch-kind">${escHtml(entry.kind)}</span>
+          </div>
+          <div>
+            <h4 class="patch-content-title">${escHtml(entry.title)}</h4>
+            <ul class="patch-list">
+              ${entry.items.map(li => `<li>${li}</li>`).join("")}
+            </ul>
+          </div>
+        </article>
+      `).join("");
+      bodyEl.dataset.rendered = "1";
+    }
+
+    function openPatchNotesModal() {
+      renderPatchNotesList();
+      document.getElementById("patchNotesModal").classList.add("open");
+    }
+
+    function closePatchNotesModal() {
+      const el = document.getElementById("patchNotesModal");
+      if (el) el.classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const pm = document.getElementById("patchNotesModal");
+        if (pm && pm.classList.contains("open")) { closePatchNotesModal(); return; }
+        const sm = document.getElementById("settingsModal");
+        if (sm && sm.classList.contains("open")) { closeSettingsModal(); return; }
+        const gm = document.getElementById("groupReportModal");
+        if (gm && gm.classList.contains("open") && typeof closeGroupReportModal === "function") { closeGroupReportModal(); }
+      }
+    });
     function saveSettingsModal() {
       APP_CONFIG.schoolName = document.getElementById("cfgSchoolName").value.trim() || "영서중학교";
       APP_CONFIG.term1 = document.getElementById("cfgTerm1").value.trim();
