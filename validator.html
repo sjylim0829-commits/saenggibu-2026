@@ -1908,7 +1908,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     <div class="header-actions">
       <button class="btn btn-secondary btn-sm" id="btnPatchNotes" onclick="openPatchNotesModal()" title="최초 제작(v1.0.0) 이후 버전별 검증 규칙 및 기능 개선 내역을 확인합니다">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-        패치노트 <span class="ver-badge">v1.8.1</span>
+        패치노트 <span class="ver-badge">v1.8.2</span>
       </button>
       <button class="btn btn-secondary btn-sm" onclick="openSettingsModal()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -2369,7 +2369,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         <div>
           <h3 class="patch-modal-title" id="patchNotesTitle">
             <span>패치노트 · 버전별 개선 이력</span>
-            <span class="ver-badge">v1.8.1</span>
+            <span class="ver-badge">v1.8.2</span>
           </h3>
           <p class="patch-modal-sub">2026.11.30. 최초 제작(v1.0.0) 이후 실제 현장 검증 피드백을 반영한 업데이트 기록입니다.</p>
         </div>
@@ -5748,6 +5748,29 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
       }
 
+      // [R25-CLUB] 창체-동아리활동 내 '정규동아리' 필수 입력 누락 점검 (학교스포츠클럽·자율동아리만 기재되어 셀이 비어 있지 않은 사각지대 검출)
+      if (role === "CHANG_CLUB" && text.trim()) {
+        const clubSegsForReq = extractClubSegments(text, subjectOrArea);
+        const hasRegularClubSeg = clubSegsForReq.some(seg =>
+          !seg.clubName.includes("자율동아리") &&
+          !seg.clubName.includes("학교스포츠클럽") &&
+          !/^\s*\([^()]*(?:자율동아리|학교스포츠클럽)[^()]*\)/.test(seg.segText)
+        );
+        if (!hasRegularClubSeg) {
+          const onlyNames = clubSegsForReq.map(s => s.clubName).join(", ");
+          addIssue(
+            "ERR",
+            "SECTION_RULE",
+            "R25",
+            "창체(정규동아리) 특기사항 필수 입력 누락 — 학교스포츠클럽·자율동아리만 기재됨",
+            onlyNames,
+            `동아리활동 특기사항란에 '${onlyNames}'만 입력되어 있고, 전 학생 필수 입력 영역인 정규동아리 활동 특기사항이 누락되어 있습니다.`,
+            "나이스에서 해당 학생의 정규동아리 배정 및 특기사항 입력 여부를 확인하여 기재하세요.",
+            "2026 기재요령 p.66 & 학년말 필수 입력 점검"
+          );
+        }
+      }
+
       // [R14] 창체-동아리활동 자율동아리 30자 초과 및 정성평가 점검 (정규동아리와 병합된 셀 및 '(동아리명 : 자율동아리)' 형식 완벽 대응)
       if (role === "CHANG_CLUB" && text.includes("자율동아리")) {
         const clubSegs = extractClubSegments(text, subjectOrArea);
@@ -6416,6 +6439,33 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
 
         // 4단계: 시트 단위 교차검증 (A: 동일 학급 내 학급회장 중복 기재, B: 수상명 띄어쓰기 불일치, C: 학급 공통 봉사활동 누락자 검출)
+        // [교차검증 A-2] 창체-동아리활동 내 학급 공통 학교스포츠클럽 특기사항 누락 점검
+        const clubRecsInSheet = records.filter(r => r.role === "CHANG_CLUB" && r.text && !r.text.includes("조회된 데이터가 없습니다"));
+        const sportsClubCountInSheet = clubRecsInSheet.filter(r =>
+          extractClubSegments(r.text, r.subject).some(seg => seg.clubName.includes("학교스포츠클럽") || /학교스포츠클럽/.test(seg.segText))
+        ).length;
+        if (sportsClubCountInSheet >= 3) {
+          for (const rec of clubRecsInSheet) {
+            if (/위탁\s*학생|유예|면제|장기\s*결석으로\s*활동\s*내용이\s*없/.test(rec.text)) continue;
+            const segs = extractClubSegments(rec.text, rec.subject);
+            const hasSports = segs.some(seg => seg.clubName.includes("학교스포츠클럽") || /학교스포츠클럽/.test(seg.segText));
+            if (!hasSports) {
+              const curNames = segs.map(s => s.clubName).join(", ");
+              rec.issues.push({
+                sev: "ERR",
+                group: "SECTION_RULE",
+                ruleId: "R25",
+                title: "창체(학교스포츠클럽) 특기사항 필수 입력 누락 — 정규동아리만 기재됨",
+                matchedText: curNames,
+                reason: `학급 재적 학생(${sportsClubCountInSheet}명)에게 학교스포츠클럽 특기사항이 입력되어 있으나, 해당 학생은 '${curNames}'만 기재되어 있고 학교스포츠클럽 특기사항이 누락되어 있습니다.`,
+                suggestion: "해당 학생(후기 전입·취학 포함)의 학교스포츠클럽 배정 및 특기사항 입력 여부를 확인하여 기재하세요.",
+                ref: "2026 기재요령 p.66 & 학년말 필수 입력 점검"
+              });
+              updateRecordSeverity(rec);
+            }
+          }
+        }
+
         // [교차검증 A] 창체-자율활동 내 임원 정원 초과 및 성별 중복 점검
         // - 본교 기준: 학급 회장은 학기당 남 1명·여 1명 총 2명 선출(2명까지 정상, 3명+ 심각오류, 남녀공학 학급에서 2명이 동일 성별이면 주의확인), 학급 부회장은 미선출(개별 R13에서 ERR 검출)
         // - 전교회장: 2명+ 심각오류 / 전교부회장: 3명+ 주의확인
@@ -6835,7 +6885,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             st.autonIssues.push(iss);
           }
         } else if (rec.role === "CHANG_CLUB") {
-          if (rec.text) st.clubFilled = true;
+          if (rec.text && !rec.issues.some(i => i.ruleId === "R25" && i.sev === "ERR")) st.clubFilled = true;
         } else if (rec.role === "CAREER_HOPE") {
           st.hopeText = rec.text;
           if (rec.issues.some(i => i.sev === "ERR" && i.title.includes("통일 필수"))) {
@@ -8724,10 +8774,21 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
     const PATCH_NOTES_HISTORY = [
       {
+        version: "v1.8.2",
+        date: "2026.12.21.",
+        kind: "규칙 강화",
+        latest: true,
+        title: "창체 동아리 병합 셀 내 정규동아리·학교스포츠클럽 부분 누락 검출 강화",
+        items: [
+          "나이스 동아리활동 병합 셀에 <strong>학교스포츠클럽</strong> 또는 <strong>자율동아리</strong>만 입력되고 필수 영역인 <strong>정규동아리</strong> 특기사항이 빠져 있는 사각지대를 심각 오류(<strong>ERR R25</strong>)로 정밀 검출합니다.",
+          "학급 내 학교스포츠클럽 운영 시(위탁·면제 등 예외 제외) 정규동아리만 기재되고 <strong>학교스포츠클럽</strong> 특기사항이 누락된 학생도 함께 교차 검출합니다.",
+          "괄호 동아리명 없이 정규동아리 문장이 먼저 시작된 뒤 <code>(… : 학교스포츠클럽)</code>이 이어지는 병합 셀도 두 세그먼트로 정확히 분리 인식하도록 개선했습니다."
+        ]
+      },
+      {
         version: "v1.8.1",
         date: "2026.12.17.",
         kind: "화이트리스트 추가",
-        latest: true,
         title: "진로 희망분야 미결정 허용 표기에 '현재 진로희망 없음.' 추가",
         items: [
           "창의적체험활동 진로활동 희망분야 미결정 허용 화이트리스트에 <strong>'현재 진로희망 없음.'</strong>(띄어쓰기·마침표 일치, 2026 기재요령 p.69 표준 예시)을 <strong>'진로탐색 중임.'</strong>과 함께 정상 표기로 추가했습니다.",
@@ -8997,8 +9058,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       }
 
       const rawSegments = [];
+      if (headers[0].startIdx > 0) {
+        const leadingText = trimmed.slice(0, headers[0].startIdx).trim();
+        if (leadingText.length > 0) {
+          const fb = normalizeClubName(fallbackSubject || "");
+          rawSegments.push({
+            clubName: fb || "동아리명 미표기(괄호 누락)",
+            segText: leadingText,
+            isFallback: !fb
+          });
+        }
+      }
       for (let i = 0; i < headers.length; i++) {
-        const start = i === 0 ? 0 : headers[i].startIdx;
+        const start = headers[i].startIdx;
         const end = i + 1 < headers.length ? headers[i + 1].startIdx : trimmed.length;
         rawSegments.push({
           clubName: headers[i].clubName,
@@ -9035,7 +9107,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             key,
             kind,
             name,
-            isMissingBucket: name === "동아리 미입력(공란)" || name === "과목 미지정" || name === "동아리명 미표기(괄호 누락)",
+            isMissingBucket: name === "동아리 미입력(공란)" || name === "정규동아리 미입력(누락 확인)" || name === "학교스포츠클럽 미입력(누락 확인)" || name === "과목 미지정" || name === "동아리명 미표기(괄호 누락)",
             inspectedStudents: new Set(),
             errorStudents: new Set(),
             errCount: 0,
@@ -9130,7 +9202,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             pushGroupItem(grp, rec, stuKey, "동아리활동(미입력)", "", missIssues);
           } else {
             const segments = extractClubSegments(rec.text, rec.subject);
-            const recIssues = filterIssues(rec.issues);
+            const allRecIssues = filterIssues(rec.issues);
+            const r25MissingIssues = allRecIssues.filter(i => i.ruleId === "R25");
+            const recIssues = allRecIssues.filter(i => i.ruleId !== "R25");
             const segIssuesList = segments.map(() => []);
 
             if (segments.length === 1) {
@@ -9157,6 +9231,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
               const grp = ensureGroup("CLUB", seg.clubName);
               const areaLbl = seg.isFallback ? "동아리활동(동아리명 괄호 확인)" : "동아리활동";
               pushGroupItem(grp, rec, stuKey, areaLbl, seg.segText, segIssuesList[si]);
+            }
+
+            if (includeMissing && r25MissingIssues.length > 0) {
+              for (const missIss of r25MissingIssues) {
+                const bucketName = missIss.title.includes("학교스포츠클럽")
+                  ? "학교스포츠클럽 미입력(누락 확인)"
+                  : "정규동아리 미입력(누락 확인)";
+                const missGrp = ensureGroup("CLUB", bucketName);
+                pushGroupItem(missGrp, rec, stuKey, bucketName, rec.text, [missIss]);
+              }
             }
           }
         }
