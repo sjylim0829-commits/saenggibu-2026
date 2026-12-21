@@ -1908,7 +1908,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     <div class="header-actions">
       <button class="btn btn-secondary btn-sm" id="btnPatchNotes" onclick="openPatchNotesModal()" title="최초 제작(v1.0.0) 이후 버전별 검증 규칙 및 기능 개선 내역을 확인합니다">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-        패치노트 <span class="ver-badge">v1.8.2</span>
+        패치노트 <span class="ver-badge">v1.8.3</span>
       </button>
       <button class="btn btn-secondary btn-sm" onclick="openSettingsModal()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -2369,7 +2369,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         <div>
           <h3 class="patch-modal-title" id="patchNotesTitle">
             <span>패치노트 · 버전별 개선 이력</span>
-            <span class="ver-badge">v1.8.2</span>
+            <span class="ver-badge">v1.8.3</span>
           </h3>
           <p class="patch-modal-sub">2026.11.30. 최초 제작(v1.0.0) 이후 실제 현장 검증 피드백을 반영한 업데이트 기록입니다.</p>
         </div>
@@ -8774,10 +8774,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
     const PATCH_NOTES_HISTORY = [
       {
+        version: "v1.8.3",
+        date: "2026.12.21.",
+        kind: "기능 개선",
+        latest: true,
+        title: "자유학기(주제선택·진로탐색) 프로그램명별 자동 분리 집계 및 출력",
+        items: [
+          "<strong>[과목별오류]</strong> 모달 및 시트분리 엑셀 출력 시 나이스 <strong>10_자유학기활동</strong> 병합 셀의 <code>(프로그램명)(이수시간)</code> 헤더를 자동 인식하여 <strong>주제선택·진로탐색 프로그램명 단위</strong>로 개별 분리 집계합니다."
+        ]
+      },
+      {
         version: "v1.8.2",
         date: "2026.12.21.",
         kind: "규칙 강화",
-        latest: true,
         title: "창체 동아리 병합 셀 내 정규동아리·학교스포츠클럽 부분 누락 검출 강화",
         items: [
           "나이스 동아리활동 병합 셀에 <strong>학교스포츠클럽</strong> 또는 <strong>자율동아리</strong>만 입력되고 필수 영역인 <strong>정규동아리</strong> 특기사항이 빠져 있는 사각지대를 심각 오류(<strong>ERR R25</strong>)로 정밀 검출합니다.",
@@ -9090,6 +9099,48 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       return Array.from(mergedMap.values());
     }
 
+    function extractFreeSemSegments(text, rawArea) {
+      const trimmed = String(text || "").trim();
+      const areaClean = String(rawArea || "").trim() || "자유학기활동";
+      const shortArea = areaClean.replace(/활동$/, "") || "자유학기";
+      if (!trimmed) return [];
+
+      const headerRx = /\(\s*([^()\r\n]{2,45}?)\s*\)\s*\(\s*\d+(?:\.\d+)?\s*시간\s*\)/g;
+      const headers = [];
+      let m;
+      while ((m = headerRx.exec(trimmed)) !== null) {
+        const progName = m[1].replace(/\s+/g, " ").trim();
+        if (!progName) continue;
+        headers.push({ progName, startIdx: m.index });
+      }
+      if (headers.length === 0) {
+        const fallbackLabel = areaClean.startsWith("[자유학기]") ? areaClean : `[자유학기] ${areaClean}`;
+        return [{ groupName: fallbackLabel, segText: trimmed }];
+      }
+
+      const rawSegs = [];
+      if (headers[0].startIdx > 0) {
+        const lead = trimmed.slice(0, headers[0].startIdx).trim();
+        if (lead) {
+          rawSegs.push({ groupName: `[${shortArea}] ${headers[0].progName}`, segText: lead });
+        }
+      }
+      for (let i = 0; i < headers.length; i++) {
+        const start = headers[i].startIdx;
+        const end = i + 1 < headers.length ? headers[i + 1].startIdx : trimmed.length;
+        rawSegs.push({
+          groupName: `[${shortArea}] ${headers[i].progName}`,
+          segText: trimmed.slice(start, end).trim()
+        });
+      }
+      const merged = new Map();
+      for (const s of rawSegs) {
+        if (!merged.has(s.groupName)) merged.set(s.groupName, { groupName: s.groupName, segText: s.segText });
+        else merged.get(s.groupName).segText += "\n" + s.segText;
+      }
+      return Array.from(merged.values());
+    }
+
     function buildSubjectAndClubReportData(opts = {}) {
       const includeSubjExtra = opts.includeSubjExtra !== false;
       const includeMissing   = opts.includeMissing !== false;
@@ -9175,10 +9226,38 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           }
         } else if (includeSubjExtra && rec.role === "FREE_SEM") {
           if (!rec.text && !includeMissing) continue;
-          const rawArea = String(rec.subject || "").trim() || "활동";
-          const subjName = rawArea.startsWith("[자유학기]") ? rawArea : `[자유학기] ${rawArea}`;
-          const grp = ensureGroup("SUBJECT", subjName);
-          pushGroupItem(grp, rec, stuKey, "자유학기(10번)", rec.text, filterIssues(rec.issues));
+          const rawArea = String(rec.subject || "").trim() || "자유학기활동";
+          const recIssues = filterIssues(rec.issues);
+          if (!rec.text) {
+            const subjName = rawArea.startsWith("[자유학기]") ? rawArea : `[자유학기] ${rawArea}`;
+            const grp = ensureGroup("SUBJECT", subjName);
+            pushGroupItem(grp, rec, stuKey, "자유학기(10번)", "", recIssues);
+          } else {
+            const fSegs = extractFreeSemSegments(rec.text, rawArea);
+            const segIssuesList = fSegs.map(() => []);
+            if (fSegs.length === 1) {
+              segIssuesList[0] = recIssues;
+            } else {
+              for (const iss of recIssues) {
+                const matchedIdxs = [];
+                if (iss.matchedText) {
+                  for (let si = 0; si < fSegs.length; si++) {
+                    if (fSegs[si].segText.includes(iss.matchedText)) {
+                      matchedIdxs.push(si);
+                    }
+                  }
+                }
+                const targetIdxs = matchedIdxs.length > 0 ? matchedIdxs : fSegs.map((_, idx) => idx);
+                for (const ti of targetIdxs) {
+                  segIssuesList[ti].push(iss);
+                }
+              }
+            }
+            for (let si = 0; si < fSegs.length; si++) {
+              const grp = ensureGroup("SUBJECT", fSegs[si].groupName);
+              pushGroupItem(grp, rec, stuKey, `${rawArea}(10번)`, fSegs[si].segText, segIssuesList[si]);
+            }
+          }
         }
 
         // 2. 동아리별 분류 (08_창의적체험활동 동아리활동 특기사항)
