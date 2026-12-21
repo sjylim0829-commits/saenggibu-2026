@@ -9235,7 +9235,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
             if (includeMissing && r25MissingIssues.length > 0) {
               for (const missIss of r25MissingIssues) {
-                const bucketName = missIss.title.includes("학교스포츠클럽")
+                const bucketName = missIss.title.startsWith("창체(학교스포츠클럽)")
                   ? "학교스포츠클럽 미입력(누락 확인)"
                   : "정규동아리 미입력(누락 확인)";
                 const missGrp = ensureGroup("CLUB", bucketName);
