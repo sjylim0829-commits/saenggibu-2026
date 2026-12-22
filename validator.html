@@ -5692,21 +5692,25 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             }
           }
         }
-        const dateRangeRx = /\(?\s*(202[0-9]\.[0-9]{1,2}\.[0-9]{1,2}\.?)\s*[-~]\s*(202[0-9]\.[0-9]{1,2}\.[0-9]{1,2}\.?)\s*\)?/g;
+        const dateRangeRx = /\(?\s*(202[0-9]\.\s*[0-9]{1,2}\.\s*[0-9]{1,2}\.?)\s*[-~]\s*(202[0-9]\.\s*[0-9]{1,2}\.\s*[0-9]{1,2}\.?)\s*\)?/g;
         let hasDateRange = false;
         while ((match = dateRangeRx.exec(text)) !== null) {
           hasDateRange = true;
           const fullPeriod = match[0];
+          const hasInternalDateSpace = /\.\s+[0-9]/.test(fullPeriod);
           const padDateDot = (raw) => {
-            const parts = raw.replace(/\.$/, "").split(".");
-            if (parts.length !== 3) return raw.endsWith(".") ? raw : raw + ".";
+            const noSp = raw.replace(/\s+/g, "");
+            const parts = noSp.replace(/\.$/, "").split(".");
+            if (parts.length !== 3) return noSp.endsWith(".") ? noSp : noSp + ".";
             return `${parts[0]}.${parts[1].padStart(2, "0")}.${parts[2].padStart(2, "0")}.`;
           };
-          const d1Raw = match[1].endsWith(".") ? match[1] : match[1] + ".";
-          const d2Raw = match[2].endsWith(".") ? match[2] : match[2] + ".";
+          const d1NoSp = match[1].replace(/\s+/g, "");
+          const d2NoSp = match[2].replace(/\s+/g, "");
+          const d1Raw = d1NoSp.endsWith(".") ? d1NoSp : d1NoSp + ".";
+          const d2Raw = d2NoSp.endsWith(".") ? d2NoSp : d2NoSp + ".";
           const d1Pad = padDateDot(d1Raw);
           const d2Pad = padDateDot(d2Raw);
-          const hasSingleDigitDate = (d1Raw !== d1Pad) || (d2Raw !== d2Pad);
+          const hasSingleDigitDate = (d1Raw !== d1Pad) || (d2Raw !== d2Pad) || !match[1].trim().endsWith(".") || !match[2].trim().endsWith(".");
           const normPeriod = `${d1Pad}-${d2Pad}`;
           // 연도 역전 오타 검사 (예: 2026.08.10.-2026.02.28.)
           if (d1Pad > d2Pad) {
@@ -5725,17 +5729,17 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             const isSchoolwideOfficer = schoolwidePos >= 0 && schoolwidePos > classPos;
             if (isSchoolwideOfficer) {
               const validSchoolwide = [APP_CONFIG.yearG12, APP_CONFIG.yearG3];
-              if (!validSchoolwide.includes(normPeriod) || hasSingleDigitDate) {
+              if (!validSchoolwide.includes(normPeriod) || hasSingleDigitDate || hasInternalDateSpace) {
                 addIssue("WARN", "ATTEND_READ", "R13", `전교회장·부회장 재임기간(1년 단위) 기준일·표기 확인: '${fullPeriod}'`, fullPeriod,
-                  `전교회장·전교부회장은 1년 단위로 YYYY.MM.DD.-YYYY.MM.DD. 형식에 맞춰 기재합니다: 1·2학년(${APP_CONFIG.yearG12}), 3학년(${APP_CONFIG.yearG3}). (중도 사임 등 예외 시 실제 기간 인정)`,
-                  "전교회장·전교부회장 재임기간(2026.03.01.~종료일)과 두 자리 월·일 및 마침표(.) 형식을 확인하세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+                  `전교회장·전교부회장은 1년 단위로 공백 없이 YYYY.MM.DD.-YYYY.MM.DD. 형식에 맞춰 기재합니다: 1·2학년(${APP_CONFIG.yearG12}), 3학년(${APP_CONFIG.yearG3}). (중도 사임 등 예외 시 실제 기간 인정)`,
+                  `공백 없이 '(${normPeriod})' 형식으로 표기를 정돈하세요.`, "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
               }
             } else {
               const validClass = [APP_CONFIG.term1, APP_CONFIG.term2G12, APP_CONFIG.term2G3];
-              if (!validClass.includes(normPeriod) || hasSingleDigitDate) {
+              if (!validClass.includes(normPeriod) || hasSingleDigitDate || hasInternalDateSpace) {
                 addIssue("WARN", "ATTEND_READ", "R13", `학급회장 재임기간(학기 단위) 기준일·표기 확인: '${fullPeriod}'`, fullPeriod,
-                  `학급 회장(남 1명·여 1명)은 학기 단위로 YYYY.MM.DD.-YYYY.MM.DD. 형식에 맞춰 기재합니다: 1학기(${APP_CONFIG.term1}), 2학기 1·2학년(${APP_CONFIG.term2G12}), 2학기 3학년(${APP_CONFIG.term2G3}).${hasSingleDigitDate ? " (월·일은 두 자리 예: 03.01. 권장)" : ""}`,
-                  "전교회장·전교부회장(1년 단위) 또는 전출입 예외가 아니라면 학기 단위 기준 재임기간과 두 자리 월·일 형식을 일치시키세요.", "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
+                  `학급 회장(남 1명·여 1명)은 학기 단위로 공백 없이 YYYY.MM.DD.-YYYY.MM.DD. 형식에 맞춰 기재합니다: 1학기(${APP_CONFIG.term1}), 2학기 1·2학년(${APP_CONFIG.term2G12}), 2학기 3학년(${APP_CONFIG.term2G3}).${hasInternalDateSpace ? " (날짜 마침표 뒤 공백 제거 권장)" : ""}`,
+                  `공백 및 마침표 누락 없이 '(${normPeriod})' 형식으로 표기를 정돈하세요.`, "2026 학년초 학교장 결정사항 및 학업성적관리위 심의");
               }
             }
           }
