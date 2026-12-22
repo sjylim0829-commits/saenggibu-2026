@@ -5569,22 +5569,23 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const clubHeaderNamesSet = (role === "CHANG_CLUB")
         ? new Set(extractClubSegments(text, subjectOrArea).map(s => s.clubName.replace(/\s+/g, "")))
         : new Set();
-      const orgRx = /바이오\s*융합\s*연구원|차세대\s*융합\s*기술\s*연구원|(?:국립|한국)\s*[가-힣A-Za-z0-9]+\s*연구원|[가-힣A-Za-z0-9]+(대학교|대학원|과학기술원|연구소|연구원|재단|협회|학회|박물관|미술관|과학관|문화회관|청소년수련관|복지관|보건소)|삼성전자|삼성그룹|삼성물산|삼성생명|삼성(?=\s*(?:멘토링|아카데미|캠프|재단|장학|견학|방문|특강))|현대자동차|현대그룹|현대중공업|현대모비스|LG전자|LG화학|LG그룹|SK하이닉스|SK텔레콤|카카오|네이버|구글|애플(?!리|파이|망고|민트|주스|사이다)|마이크로소프트|\(주\)[가-힣A-Za-z0-9]+|주식회사\s*[가-힣A-Za-z0-9]+/g;
+      const orgRx = /차세대\s*융합\s*기술\s*연구원|(?:국립|한국)\s*[가-힣A-Za-z0-9]+\s*연구원|[가-힣A-Za-z0-9]+(대학교|대학원|과학기술원|연구소|연구원|재단|협회|학회|박물관|미술관|과학관|문화회관|청소년수련관|복지관|보건소)|삼성전자|삼성그룹|삼성물산|삼성생명|삼성(?=\s*(?:멘토링|아카데미|캠프|재단|장학|견학|방문|특강))|현대자동차|현대그룹|현대중공업|현대모비스|LG전자|LG화학|LG그룹|SK하이닉스|SK텔레콤|카카오|네이버|구글|애플(?!리|파이|망고|민트|주스|사이다)|마이크로소프트|\(주\)[가-힣A-Za-z0-9]+|주식회사\s*[가-힣A-Za-z0-9]+/g;
       while ((match = orgRx.exec(text)) !== null) {
         const w = match[0].trim();
         const wNoSpace = w.replace(/\s+/g, "");
         const afterW = text.slice(match.index + match[0].length, match.index + match[0].length + 14);
         const beforeW = text.slice(Math.max(0, match.index - 14), match.index);
-        // 화이트리스트 체크
-        const isExplicitInstituteName = /(?:바이오융합|차세대융합기술|과학기술|전자통신|항공우주|원자력|해양과학기술|지질자원|표준과학|에너지기술|생산기술|건설기술|철도기술|한의학|기초과학|교육과정평가|교육개발)연구원$/.test(wNoSpace) || /^\s*의\s*주요\s*연구\s*분야/.test(afterW);
+        // 화이트리스트 체크 ('바이오융합연구원'은 진로 직업체험 직업명으로 확정되어 검증 대상에서 제외)
+        const isExplicitJobTitle = /^바이오융합연구원$/.test(wNoSpace);
+        const isExplicitInstituteName = /(?:차세대융합기술|과학기술|전자통신|항공우주|원자력|해양과학기술|지질자원|표준과학|에너지기술|생산기술|건설기술|철도기술|한의학|기초과학|교육과정평가|교육개발)연구원$/.test(wNoSpace);
         const isJobTitleInHope = (role === "CAREER_HOPE" && wNoSpace.endsWith("연구원") && !isExplicitInstituteName);
-        // 직업체험/진로탐색 맥락의 직업명 '~연구원' (단, '국립·한국·서울·시립·국가' 기관 접두어, 명시적 연구기관명('바이오융합연구원' 등), '~연구원에서/방문/견학' 기관 장소 용법은 계속 검출)
+        // 직업체험/진로탐색 맥락의 직업명 '~연구원' (단, '국립·한국·서울·시립·국가' 기관 접두어, 명시적 연구기관명, '~연구원에서/방문/견학' 기관 장소 용법은 계속 검출)
         const isOfficialInstitutePrefix = /^(?:국립|한국|서울|시립|도립|국가|중앙|대한|국제|경기도|부산|대구|인천|광주|대전|울산|삼성|현대|LG|SK)/.test(wNoSpace);
         const isOrgLocationUsage = /^\s*(?:에서|에\s*(?:방문|견학|다녀|참여)|으로\s*(?:견학|방문))/.test(afterW);
-        const isCareerJobTitle = wNoSpace.endsWith("연구원") && !isOfficialInstitutePrefix && !isExplicitInstituteName && !isOrgLocationUsage && (
+        const isCareerJobTitle = isExplicitJobTitle || (wNoSpace.endsWith("연구원") && !isOfficialInstitutePrefix && !isExplicitInstituteName && !isOrgLocationUsage && (
           /^\s*(?:체험|직업|역할|업무|활동|분야|의\s*(?:주요|역할|업무|직업)|[은는이가을를과와,·]\s*(?:조색원|디자이너|매니저|엔지니어|개발자|교수|과학자|전문가|되|꿈|희망))/.test(afterW) ||
           /(?:화장품|신약|식품|바이오|인공지능|로봇|반도체|생명공학|화학|유전|소프트웨어|소재|개발)\s*$/.test(beforeW + w.replace(/\s*연구원$/, ""))
-        );
+        ));
         // 봉제/패션 '자동재단실·원단재단' 등 '재단(裁斷)' 일반어 제외
         const isFabricCutting = w.endsWith("재단") && (/(?:자동|원단|옷감|천|수동|레이저|기계)재단$/.test(w) || /^(?:실|기|사|법|가위|선|하|해|한)/.test(afterW));
         // 교내 정규동아리 괄호 헤더명 자체(예: '(감성취미연구소)') 제외
@@ -8784,9 +8785,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         date: "2026.12.22.",
         kind: "정확도 개선",
         latest: true,
-        title: "'바이오융합연구원'('바이오 융합 연구원') 등 외부 연구기관명 예외 누락 차단",
+        title: "임원 재임기간 날짜 공백 표기 오탐 보정 및 직업체험 직종명('바이오융합연구원') 예외 반영",
         items: [
-          "진로·자율 체험 문맥에서 <strong>'바이오융합연구원 체험'</strong>, <strong>'바이오 융합 연구원'</strong>(띄어쓰기 포함), <strong>'~연구원의 주요 연구 분야'</strong>처럼 외부 기관·프로그램명이 직업명(<code>~연구원</code>) 오탐 방지 예외로 빠져나가던 사각지대를 차단하여 심각 오류(<strong>ERR R07</strong>)로 정밀 검출합니다. (진로희망란의 '바이오 의약품 개발 연구원', '천문학 연구원' 등 실제 직종명은 기존과 동일하게 정상 허용)"
+          "괄호 안 임원 재임기간에 마침표 뒤 공백이 포함된 표기(예: <code>2026. 03. 01.-2026. 08.09.</code>)가 '재임기간 누락(ERR)'으로 오인되지 않도록 인식 범위를 확장하고 표기 정돈 주의(<strong>WARN R13</strong>)로 안내합니다.",
+          "진로 직업체험 직종명인 <strong>'바이오융합연구원'</strong>(띄어쓰기 포함)을 직업명 화이트리스트로 명시하여 외부 기관명(<strong>R07</strong>) 검출 대상에서 제외했습니다."
         ]
       },
       {
